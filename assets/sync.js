@@ -291,12 +291,14 @@
 
   /* ── iOS 앱(Expo WebView 래퍼) 다리 ─────────────────────────────
      앱은 페이지 스크립트보다 먼저 아래를 심는다.
-       window.__LIFETURN_NATIVE__ = { shell: 'ios', appleAuth: true, appVersion: '1.0.0' }
+       window.__LIFETURN_NATIVE__ = { shell: 'ios', appleAuth: true, storeReview: true, rewardedAd: true, appVersion: '1.0.1' }
      앱 안에서는 페이지가 외부 주소로 이동하지 않는다(로그인 창은 앱이 띄운다).
        · Apple  : 앱의 네이티브 Sign in with Apple → id_token → Supabase id_token grant
        · Google : 앱이 ASWebAuthenticationSession 으로 열고 `lifeturn://auth-callback` 로 돌아옴
      돌아온 주소는 앱이 window.LifeNative.oauthCallback(url) 로 넘겨 준다(PKCE verifier 는 이 페이지에 있음).
-     웹에서는 지금처럼 페이지 이동(OAuth 리다이렉트) 방식 그대로. */
+     웹에서는 지금처럼 페이지 이동(OAuth 리다이렉트) 방식 그대로.
+     1.0.1 — 앱 평점·보상형 광고 다리. storeReview / rewardedAd 가 true 인 앱에서만
+     ads.js 가 「광고 보고 되돌리기·다시뽑기·긴급 회복」을 연다. */
   var NATIVE_REDIRECT = 'lifeturn://auth-callback';
 
   function nativeInfo() {
@@ -1013,6 +1015,11 @@
     },
     native: nativeApp,
     appleReady: function () { return !!(nativeInfo() && nativeInfo().appleAuth); },
+    /* 1.0.1 — 보상형 광고 결과. ads.js 가 넘겨 준 자리(window.__LIFETURN_AD_RESULT__)로 전달한다. */
+    onRewardedAdResult: function (requestId, status) {
+      if (typeof global.__LIFETURN_AD_RESULT__ === 'function') return global.__LIFETURN_AD_RESULT__(requestId, status);
+      return 'ok';
+    },
     signedIn: function () { return !!session(); },
     status: function () { return { state: status.state, error: status.error, at: status.at }; },
     redirect: NATIVE_REDIRECT

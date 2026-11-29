@@ -58,7 +58,7 @@ check('계정 삭제 모달은 hidden 으로 시작', /<div class="acct-modal" i
 check('app.js — 광고 스위치를 읽는다', /SHOW_ADS_PROTOTYPE/.test(APP_SRC));
 check('app.js — 광고가 꺼져 있으면 바로 적용', /if \(!adsOn\(\)\) \{ applyReward\(kind\); return; \}/.test(APP_SRC));
 check('app.js — 「광고 보고」는 스위치가 켜졌을 때만', /free \? '1턴 전으로' : '광고 보고 1턴 전으로'/.test(APP_SRC));
-check('app.js — 배너는 스위치가 꺼지면 내보내지 않는다', /if \(!adsOn\(\)\) \{\s*zone\.hidden = true;/.test(APP_SRC));
+check('app.js — 배너는 프로토타입 스위치가 꺼지면 내보내지 않는다', /if \(!prototypeAds\(\)\) \{\s*zone\.hidden = true;/.test(APP_SRC));
 check('app.js — 2단계 확인 단어', /var ACCT_WORD = '삭제'/.test(APP_SRC));
 check('app.js — CloudSync.deleteAccount 호출', /CloudSync\.deleteAccount\(\)/.test(APP_SRC));
 

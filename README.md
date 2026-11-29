@@ -8,6 +8,17 @@
 - 저장소: https://github.com/leesh33/life-turn-sim
 - 별도 백엔드 없음 · 진행 상황은 브라우저 `localStorage`에 자동 저장 (원하면 구글 로그인으로 기기 간 동기화 — 선택)
 
+## 🎬 1.0.1 iOS 앱 — 앱 평점 · 보상형 광고(AdMob)
+
+앱(`../life-turn-app`, 1.0.1+)이 심는 `window.__LIFETURN_NATIVE__` 의 `storeReview` · `rewardedAd` 가 **true 일 때만** 열리는 다리입니다. 브라우저·1.0.0 앱에서는 둘 다 없어서 화면과 동작이 지금과 똑같습니다.
+
+- [`assets/ads.js`](assets/ads.js) — 하단 **되돌리기 · 다시 뽑기 · 긴급 회복** 버튼을 그대로 쓰고, 앱에서는 「광고 보고 …」로 잠급니다. 광고를 끝까지 본 `EARNED_REWARD` 일 때만 효과가 적용되고, 닫힘·실패면 토스트만 띄웁니다.
+- 다리 — 페이지 → 앱 `{type:'showRewardedAd', requestId, rewardKey}`, 앱 → 페이지 `LifeNative.onRewardedAdResult(requestId, status)`(sync.js 가 `window.__LIFETURN_AD_RESULT__` 로 넘김).
+- 앱 평점 — 20세 이후 첫 목표 달성 때 기기당 한 번 `requestReview`(`localStorage lifeTurnSim.reviewAsked`).
+- [`app-ads.txt`](app-ads.txt) — `google.com, pub-1842356287298197, DIRECT, f08c47fec0942fa0`.
+- 웹 프로토타입(`SHOW_ADS_PROTOTYPE`)은 기본 꺼짐 그대로 — 하단 스폰서 배너는 이 스위치에서만 나옵니다(앱 1.0.1 에는 배너 없음).
+- 검사 — `test/ads.js`(23항목, 가짜 다리로 실제 보상 지급까지 확인) · `node test/` 28개 스위트 전체 통과.
+
 ## 📊 어드민 — 접속자 통계 (`/admin.html`)
 
 관리자 계정으로 로그인했을 때만 보이는 작은 관리자 화면입니다. **오늘 접속자 · 전체(누적) 접속자 · 일별 추이(14일 / 30일)** 를 보여 줍니다.

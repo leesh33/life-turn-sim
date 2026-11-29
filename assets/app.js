@@ -619,7 +619,17 @@
     if (window.Sfx) window.Sfx.mission();
     toast('🎯 ' + got.label + ' 달성! ' + got.bonusLabel + ' 보너스');
     if (navigator.vibrate) { try { navigator.vibrate([10, 40, 14]); } catch (e) {} }
+    // 🎯 목표 달성 = 기분 좋은 순간 — 앱(1.0.1+)에서만, 기기당 한 번 평점 창을 청한다
+    maybeAskReview();
     return got;
+  }
+
+  /* 앱 평점 — 성인이 되어 무언가 해낸 순간(20세 이후)에 한 번.
+     웹·1.0.0 앱에서는 requestAppReview 가 없거나 storeReview 가 없어 아무 일도 없다. */
+  function maybeAskReview() {
+    if (typeof window.requestAppReview !== 'function') return;
+    if (!state || state.age < 20) return;
+    window.requestAppReview();
   }
 
   function renderEvent(animate, fresh) {
@@ -790,12 +800,18 @@
   };
 
   /* ── 보상형 광고 · 앱 스위치 ──
-     assets/config.js 의 SHOW_ADS_PROTOTYPE 가 꺼져 있으면(기본값 · App Store 심사 2.1)
-     · 하단 스폰서 배너를 감추고
-     · 「광고 보고 …」 문구 대신 바로 쓸 수 있는 안내를 보여 주고
-     · 보상형 광고 모달 없이 효과를 바로 적용한다(무료).
-     나중에 AdMob 을 붙이면 플래그만 켜면 된다. */
+     두 가지 경우에만 「광고 보고 …」로 연다.
+       · iOS 앱 1.0.1+ (window.__LIFETURN_NATIVE__.rewardedAd === true) — AdMob 보상형 광고
+       · assets/config.js 의 SHOW_ADS_PROTOTYPE === true — 웹에서 3초 모달로 흥내내던 프로토타입
+     둘 다 아니면(지금 웹 기본값 · 1.0.0 앱) 광고 지면 없이 바로 쓸 수 있다(무료). */
   function adsOn() {
+    if (window.LifeFlags && window.LifeFlags.SHOW_ADS_PROTOTYPE) return true;
+    var n = window.__LIFETURN_NATIVE__;
+    return !!(n && n.rewardedAd);
+  }
+
+  /* 하단 스폰서 배너는 프로토타입(SHOW_ADS_PROTOTYPE)에서만 — 앱 1.0.1 에는 진짜 광고판을 두지 않는다 */
+  function prototypeAds() {
     return !!(window.LifeFlags && window.LifeFlags.SHOW_ADS_PROTOTYPE);
   }
 
@@ -896,7 +912,7 @@
     if (modal) { modal.hidden = true; modal.setAttribute('aria-hidden', 'true'); }
     if (!zone) return;
     // 프로토타입 광고를 감춘 상태 — 배너·모달 모두 내보내지 않는다.
-    if (!adsOn()) {
+    if (!prototypeAds()) {
       zone.hidden = true;
       return;
     }
@@ -2209,7 +2225,9 @@
     //   (플레이 중에는 이 기기의 인생을 지키는 판단에 쓰인다)
     window.LifeApp = {
       isPlaying: function () { return !!state && screenName === 'play'; },
-      screen: function () { return screenName; }
+      screen: function () { return screenName; },
+      /* 보상형 광고가 실패·중단됐을 때 ads.js 가 부른다 — 게임 상태는 그대로 둔다 */
+      adNotice: function (msg) { toast(msg); }
     };
     window.addEventListener('life-sim-sync-applied', function () {
       if (screenName === 'start') renderStart();
