@@ -100,6 +100,15 @@
   --safe-t: env(safe-area-inset-top, 0px);
 }
 
+/* 안드로이드 앱 WebView(엣지투엣지) — 상태바가 화면 위를 덮는데 env(safe-area-inset-top)이
+   0px 로 오는 기기가 많다. assets/shell-inset.js 가 앱 WebView 일 때만 이 클래스를 붙인다.
+   · --native-safe-top : 앱 1.0.2+ 가 넣어 주는 실제 상태바 높이(있으면 그 값을 쓴다)
+   · 없으면 30px — 안드로이드 상태바(24~28dp)를 덮는 값
+   일반 모바일 브라우저에는 클래스가 붙지 않으므로 여백이 늘지 않는다. */
+html.android-webview {
+  --safe-t: max(env(safe-area-inset-top, 0px), var(--native-safe-top, 30px));
+}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 

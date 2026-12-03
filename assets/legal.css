@@ -10,6 +10,9 @@
   --ink-4: #b4ada2;
   --line: rgba(27, 26, 24, 0.09);
   --accent: #e0653c;
+  /* 안드로이드 앱 WebView 는 상태바를 덮는데 env()가 0px 로 오는 기기가 있다 —
+     assets/shell-inset.js 가 붙이는 클래스로 상태바 높이를 직접 확보한다. */
+  --safe-t: env(safe-area-inset-top, 0px);
   --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
     "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
 }
@@ -31,10 +34,14 @@ body {
   letter-spacing: -0.2px;
 }
 
+html.android-webview {
+  --safe-t: max(env(safe-area-inset-top, 0px), var(--native-safe-top, 30px));
+}
+
 .page {
   max-width: 640px;
   margin: 0 auto;
-  padding: 22px 20px calc(48px + env(safe-area-inset-bottom, 0px));
+  padding: calc(22px + var(--safe-t)) 20px calc(48px + env(safe-area-inset-bottom, 0px));
 }
 
 .top {
