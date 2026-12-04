@@ -81,7 +81,7 @@ def run(phase, outdir):
             shot(page, "01-start")
             if page.title() != "인생 한 턴":
                 problems.append("title 불일치: " + page.title())
-            if "인생 한 턴" not in page.locator(".brand h1").inner_text():
+            if "인생 한 턴" not in page.locator(".season-chip").first.inner_text():
                 problems.append("헤더 명칭 불일치")
             print("7세 준비:", page.evaluate(DRIVE, [7, 1]))
             fresh(page)

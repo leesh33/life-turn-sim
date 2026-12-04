@@ -62,8 +62,9 @@ def run(url, outdir):
         shot(page, "01-start")
         if page.title() != "인생 한 턴":
             problems.append("title 불일치: " + page.title())
-        if "인생 한 턴" not in page.locator(".brand h1").inner_text():
-            problems.append("헤더 명칭 불일치: " + page.locator(".brand h1").inner_text())
+        brand_text = page.locator(".season-chip").first.inner_text()
+        if "인생 한 턴" not in brand_text:
+            problems.append("헤더 명칭 불일치: " + brand_text)
 
         # ── 7세 12개월차 → 졸업 결산 ──
         info = page.evaluate(DRIVE, 7)

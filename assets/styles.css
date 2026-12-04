@@ -171,7 +171,7 @@ body {
 
 /* 한국어 줄바꿈을 어절 단위로 */
 .card-title, .card-text, .result-text, .end-title, .end-summary,
-.tl-title, .tl-result, .h-title, .h-text, .choice, .brand h1 { word-break: keep-all; overflow-wrap: break-word; }
+.tl-title, .tl-result, .h-title, .h-text, .choice { word-break: keep-all; overflow-wrap: break-word; }
 
 /* ── 공통 버튼 ── */
 .btn {
@@ -226,7 +226,7 @@ body {
   min-height: 0;
   overflow-y: auto;
   /* 세로 스크롤만 — overflow-y:auto 만 두면 overflow-x 가 auto 로 계산돼
-     장식용 원(.brand::before, right 음수)이 만든 20px 이 가로 스크롤(옆으로 밀림)이 됐다.
+     장식용 원(음수 right)이 만든 20px 이 가로 스크롤(옆으로 밀림)이 됐다.
      앱에서 시작 화면을 옆으로 밀면 시나리오 칩이 잘려 보이던 원인(2026-11-24 제보 · 빌드 2). */
   overflow-x: hidden;
   touch-action: pan-y;
@@ -240,69 +240,6 @@ body {
   background: linear-gradient(180deg, rgba(244, 241, 235, 0) 0%, rgba(244, 241, 235, 0.92) 30%);
 }
 
-.brand { padding: 6px 4px 8px; position: relative; }
-.brand::before {
-  content: "";
-  position: absolute;
-  top: -70px; right: -40px;
-  width: 210px; height: 210px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, rgba(255, 190, 150, 0.55), rgba(255, 190, 150, 0) 70%);
-  pointer-events: none;
-}
-.brand-mark {
-  font-size: 24px;
-  width: 48px; height: 48px;
-  display: grid; place-items: center;
-  border-radius: 15px;
-  background: #fff;
-  box-shadow: var(--shadow);
-  margin-bottom: 12px;
-}
-.brand h1 {
-  margin: 0;
-  font-size: 31px;
-  line-height: 1.14;
-  letter-spacing: -1.5px;
-  font-weight: 800;
-}
-.brand h1 em {
-  font-style: normal;
-  background: linear-gradient(100deg, #d4552c, #e88a4a 60%, #c9a227);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.brand-sub {
-  margin: 14px 0 0;
-  font-size: 14px;
-  line-height: 1.62;
-  color: var(--ink-2);
-  letter-spacing: -0.2px;
-}
-
-/* 이어하기 */
-.resume-card {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: left;
-  font-family: inherit;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 14px 16px;
-  margin-bottom: 22px;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-}
-.resume-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.resume-label { font-size: 11px; font-weight: 700; color: var(--accent-ink); letter-spacing: 0.2px; }
-.resume-left strong { font-size: 15.5px; letter-spacing: -0.3px; }
-.resume-meta { font-size: 12px; color: var(--ink-3); }
-.resume-cta { font-size: 13px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
 
 .section-label {
   margin: 2px 0 10px;
@@ -446,15 +383,6 @@ body {
    (이후 760·660·580 단계는 그보다 더 좁은 화면용이라 값이 더 작다 — 겹쳐도 손해가 없다) */
 @media (max-height: 900px) {
   .start-scroll { padding: calc(8px + var(--safe-t)) 20px 8px; }
-  .brand { padding: 0 4px 4px; }
-  .brand-mark {
-    width: 42px; height: 42px;
-    font-size: 21px;
-    border-radius: 13px;
-    margin-bottom: 8px;
-  }
-  .brand h1 { font-size: 31px; line-height: 1.12; letter-spacing: -1.3px; }
-  .brand-sub { margin-top: 10px; font-size: 13.5px; line-height: 1.5; }
 
   .section-label { margin: 0 0 6px; font-size: 12px; }
   .age-grid { gap: 6px; }
@@ -496,19 +424,7 @@ body {
 
 @media (max-height: 760px) {
   .start-scroll { padding: calc(14px + var(--safe-t)) 20px 10px; }
-  .brand { padding: 4px 4px 9px; }
-  .brand::before { top: -84px; right: -46px; }
-  .brand-mark {
-    width: 46px; height: 46px;
-    font-size: 23px;
-    border-radius: 14px;
-    margin-bottom: 13px;
-  }
-  .brand h1 { font-size: 31px; line-height: 1.12; letter-spacing: -1.3px; }
-  .brand-sub { margin-top: 10px; font-size: 13.5px; line-height: 1.55; }
 
-  .resume-card { margin-bottom: 14px; padding: 11px 14px; border-radius: 16px; }
-  .resume-left strong { font-size: 15px; }
 
   .section-label { margin: 0 0 8px; font-size: 12px; }
   .age-grid { gap: 6px; }
@@ -542,19 +458,7 @@ body {
 
 @media (max-height: 660px) {
   .start-scroll { padding: calc(12px + var(--safe-t)) 18px 10px; }
-  .brand { padding: 2px 4px 11px; }
-  .brand::before { top: -92px; right: -50px; }
-  .brand-mark {
-    width: 44px; height: 44px;
-    font-size: 22px;
-    border-radius: 13px;
-    margin-bottom: 11px;
-  }
-  .brand h1 { font-size: 29px; line-height: 1.1; letter-spacing: -1.2px; }
-  .brand-sub { margin-top: 8px; font-size: 13px; line-height: 1.5; }
 
-  .resume-card { margin-bottom: 12px; padding: 10px 13px; border-radius: 15px; }
-  .resume-left strong { font-size: 14.5px; }
 
   .section-label { margin: 0 0 8px; font-size: 11.5px; }
   .age-grid { gap: 7px; }
@@ -583,15 +487,6 @@ body {
 /* 세로가 매우 짧은 기기(아이폰 SE급, 뷰포트 ~550px) — 안내 문구는 잠시 생략하고 입력줄까지 노출 */
 @media (max-height: 580px) {
   .start-scroll { padding: calc(8px + var(--safe-t)) 16px 8px; }
-  .brand { padding: 0 4px 8px; }
-  .brand-mark {
-    width: 36px; height: 36px;
-    font-size: 19px;
-    border-radius: 11px;
-    margin-bottom: 8px;
-  }
-  .brand h1 { font-size: 26px; }
-  .brand-sub { margin-top: 6px; font-size: 12px; line-height: 1.42; }
 
   .section-label { margin: 0 0 6px; font-size: 11px; }
   .age-grid { gap: 6px; }
@@ -609,21 +504,8 @@ body {
 
 /* ── 저장된 인생이 있어 '이어하기' 카드가 뜬 상태 ──
    카드가 한 줄 더 차지하므로 머리 부분을 압축해 카드·입력줄·시작 버튼을 함께 노출한다. */
-#screen-start.has-resume .brand-sub { display: none; }
 /* 이미 인생을 살고 있는 사람에게는 3초 가이드를 다시 보이지 않는다 — 이어하기가 먼저다 */
 #screen-start.has-resume .guide-card { display: none; }
-#screen-start.has-resume .brand { padding-bottom: 10px; }
-#screen-start.has-resume .brand-mark {
-  width: 40px; height: 40px;
-  font-size: 20px;
-  border-radius: 13px;
-  margin-bottom: 8px;
-}
-#screen-start.has-resume .brand h1 { font-size: 27px; }
-#screen-start.has-resume .resume-card { padding: 9px 12px; margin-bottom: 11px; }
-#screen-start.has-resume .resume-left { row-gap: 1px; }
-#screen-start.has-resume .resume-left strong { font-size: 15px; }
-#screen-start.has-resume .resume-label { font-size: 10.5px; }
 
 @media (max-height: 680px) {
   #screen-start.has-resume .age-grid { gap: 6px; }
@@ -3693,10 +3575,6 @@ body {
   .legacy-row { margin-top: 6px; padding: 8px 11px; }
 }
 
-@media (max-height: 700px) {
-  /* 시나리오 줄이 한 줄 늘어난 만큼 부제를 잠시 접는다 */
-  .brand-sub { display: none; }
-}
 
 @media (max-height: 660px) {
   .scenario-block { margin-top: 6px; }
@@ -3712,27 +3590,10 @@ body {
 /* ── 가문 줄이 뜬 시작 화면 — 한 줄이 늘어난 만큼 머리·나이 카드를 더 압축 ──
    (아이폰 사파리 실사용 높이 664px 에서도 스크롤 없이 시작 버튼까지 보이게.
     이어하기 카드가 뜬 has-resume 과 같은 방식으로 부제·머리 크기를 한 단계 줄인다.) */
-#screen-start.has-legacy .brand-sub { display: none; }
-#screen-start.has-legacy .brand { padding-bottom: 10px; }
-#screen-start.has-legacy .brand-mark {
-  width: 42px; height: 42px;
-  font-size: 21px;
-  border-radius: 13px;
-  margin-bottom: 11px;
-}
-#screen-start.has-legacy .brand h1 { font-size: 29px; }
 #screen-start.has-legacy .scenario-block { margin-top: 10px; }
 
 /* 앱(WebView)의 '긴 화면 + 큰 안전영역' 에서는 가문 줄까지 떠도 한 화면에 들어오게 한 단계 더 압축 */
 @media (max-height: 900px) {
-  #screen-start.has-legacy .brand { padding-bottom: 8px; }
-  #screen-start.has-legacy .brand-mark {
-    width: 38px; height: 38px;
-    font-size: 19px;
-    border-radius: 12px;
-    margin-bottom: 6px;
-  }
-  #screen-start.has-legacy .brand h1 { font-size: 27px; }
   #screen-start.has-legacy .age-grid { gap: 6px; }
   #screen-start.has-legacy .age-card { min-height: 48px; padding: 8px 10px; }
   #screen-start.has-legacy .scenario-block { margin-top: 6px; }
@@ -3743,14 +3604,6 @@ body {
 }
 
 @media (max-height: 760px) {
-  #screen-start.has-legacy .brand-mark {
-    width: 34px; height: 34px;
-    font-size: 18px;
-    border-radius: 11px;
-    margin-bottom: 8px;
-  }
-  #screen-start.has-legacy .brand { padding-bottom: 6px; }
-  #screen-start.has-legacy .brand h1 { font-size: 27px; }
   #screen-start.has-legacy .age-grid { gap: 6px; }
   #screen-start.has-legacy .age-card { min-height: 44px; padding: 5px 10px; }
   #screen-start.has-legacy .age-card .ac-age { font-size: 15px; }
@@ -3770,7 +3623,6 @@ body {
   #screen-start.has-legacy .legacy-row { padding: 5px 9px; margin-top: 4px; }
   #screen-start.has-legacy .name-row { margin-top: 6px; }
   #screen-start.has-legacy .legal-links { margin-top: 2px; }
-  #screen-start.has-legacy .brand-mark { width: 34px; height: 34px; font-size: 18px; margin-bottom: 6px; }
 }
 
 /* ═════════════ 🗑️ 계정 및 기록 삭제 (회원탈퇴 · App Store 5.1.1(v)) ═════════════ */

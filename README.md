@@ -112,6 +112,8 @@
 - **높이** — 배너는 `flex: 1 1 auto` 로 남는 높이를 먹고 `min-height: 168px` · `max-height: 318px`(저장본 없을 때 440px)에서 멈춥니다. 카드·타일은 고정 높이라 **390×844 · 390×664 · 360×640 × 안전영역(47/34) × 저장본 유무**에서 홈 overflow 0 · 가로 넘침 0 · 잘린 요소 0입니다(`test/start_fit.py`).
 - **바뀐 마크업** — 옛 `.brand`/`.home-hero`/`.brand-sub` 대신 `.season-banner` + `.home-title` + `.hev` 카드 + `.home-tile`(3개)입니다. `test/step-ui.js` 의 홈 항목도 새 구조(계절 4개·뱃지·진행률 막대·reduced-motion)로 바꿔 57항목 통과합니다.
 
+검증(2026-12-04 라이브 반영): `node test/` 30스위트 전체 통과 · `python3 test/start_fit.py --url https://life-turn-sim.vercel.app/ --sizes 390x664,390x844 [--resume] [--insets 47,34]` 전부 overflow 0 · 라이브 390×844에서 홈 → 1/3 → 2/3 → 3/3 → 시작 클릭과 목표 HUD 중간 점검·80세 엔딩(`test/ending_ui.py`)까지 콘솔 오류 0 · 실화면 `downloads/life-turn-home-season.png`(저장본 없음) · `downloads/life-turn-home-season-resume.png`(저장본 있음).
+
 ### ② 네 화면 모두 스크롤 없이
 
 390×664(아이폰 사파리 실뷰포트)와 안드로이드 앱 WebView(`--safe-t` 47 · `--safe-b` 34)에서 **네 화면 모두 세로·가로 overflow 0**으로 실측했습니다 — 390×844 · 390×664 · 360×640 × 안전영역 유무 × 저장본 유무 × 가문 이어받기까지.
