@@ -577,9 +577,10 @@
   function goalNowText(p) {
     var cur = Life.goalAmountText(p.key, p.cur);
     var tgt = Life.goalAmountText(p.key, p.target);
+    var noun = p.noun || p.name;
     if (p.key === 'score') return '지금 인생 점수 ' + cur + ' · 목표 ' + tgt;
     if (p.key === 'asset') return '지금 재산 ' + cur + ' · 목표 ' + tgt;
-    return '지금 ' + p.name + ' ' + cur + ' · 목표 ' + tgt;
+    return '지금 ' + noun + ' ' + cur + ' · 목표 ' + tgt;
   }
 
   function renderGoalHud() {
@@ -1213,7 +1214,10 @@
       $('cpTitle').textContent = p.emoji + ' ' + p.aim;
       $('cpPct').textContent = p.done ? '달성 ✓' : Math.round(p.pct) + '%';
       $('cpFill').style.width = Math.max(2, p.pct).toFixed(1) + '%';
-      $('cpNote').textContent = goalNowText(p) + (p.done ? ' · 이미 넘었습니다' : ' · ' + Life.goalAmountText(p.key, p.left) + ' 남음');
+      var leftText = Life.goalAmountText(p.key, p.left);
+      var leftRounded = p.key === 'asset' ? Math.round(p.left) : Math.round(p.left * 10) / 10;
+      $('cpNote').textContent = goalNowText(p) + (p.done ? ' · 이미 넘었습니다'
+        : (leftRounded <= 0 ? ' · 거의 다 왔어요' : ' · ' + leftText + ' 남음'));
       $('cpPace').textContent = Life.goalPaceText(pace);
       $('cpPace').className = 'cp-pace ' + pace.level;
     }
@@ -1814,7 +1818,9 @@
     var tgtText = Life.goalAmountText(g.key, g.target);
     var leftText = Life.goalAmountText(g.key, g.left);
     var line = finalAge + '세 ' + curText +
-      (g.achieved ? ' · 목표 ' + tgtText + '을 넘었습니다' : ' · 목표 ' + tgtText + '까지 ' + leftText + ' 모자랐습니다');
+      (g.achieved ? ' · 목표 ' + tgtText + '을 넘었습니다'
+        : (g.left > 0 && g.left < 1 ? ' · 목표 ' + tgtText + '에 발끝이 닿았습니다'
+          : ' · 목표 ' + tgtText + '까지 ' + leftText + ' 모자랐습니다'));
     return '<div class="end-goal ' + (g.achieved ? 'hit' : 'miss') + '">' +
       '<span class="eg-emoji" aria-hidden="true">🎯</span>' +
       '<div class="eg-body"><b>' + (g.achieved ? '목표 달성 · ' : '목표 미달 · ') + esc(g.aim) + '</b>' +
