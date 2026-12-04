@@ -11,6 +11,9 @@
   var pickedGender = '남';
   var screenName = 'start';
   var hallReturn = 'start';
+  /* 시작 화면은 네 화면으로 나뉜다 — 홈 · 목표 · 나이·시나리오 · 캐릭터 (2026-12-04) */
+  var START_PANES = ['home', 'goal', 'start', 'who'];
+  var startStep = 0;
   var hallTab = 'all';
 
   /* ── 🏆 전체 랭킹(전당 두 번째 탭) 상태 ── */
@@ -95,15 +98,17 @@
     if (saved) {
       card.hidden = false;
       $('resumeName').textContent = saved.name + ' · ' + Math.min(saved.age, Life.END_AGE) + '세';
-      $('resumeMeta').textContent = saved.history.length + '개의 선택 · ' +
-        (saved.ended ? '엔딩' : (saved.grad ? '졸업 결산' : '진행 중'));
+      $('resumeMeta').textContent = resumeLine(saved);
     } else {
       card.hidden = true;
     }
+    // 저장된 인생이 없으면 '새로 시작하기'가 유일한 주 버튼 — 채운 색으로 세운다
+    var newBtn = $('newStartBtn');
+    if (newBtn) newBtn.classList.toggle('primary', !saved);
 
     var mine = Life.hallMine();
-    var hallBtn = $('hallBtnStart');
-    if (hallBtn) hallBtn.textContent = '🏆 명예의 전당' + (mine.length ? ' ' + mine.length : '');
+    var hallLabel = $('hallLabelStart');
+    if (hallLabel) hallLabel.textContent = '명예의 전당' + (mine.length ? ' ' + mine.length : '');
 
     renderScenarios();
     renderModes();
@@ -111,36 +116,60 @@
     renderLegacy();
   }
 
-  /* ── 🎯 이번 생의 목표 칩 (2026-12-04) ──
-     다섯 목표는 실제 능력치·인생 점수와 그대로 맞물린다. 자유·랜덤도 함께 둔다.
-     고른 값은 localStorage 에 남아 다음 판의 기본값이 된다. */
-  function goalChipList() {
-    if (!Life || !Life.GOALS) return [];
-    return Life.GOALS.concat([
-      Life.GOAL_FREE,
-      { id: 'random', emoji: '🎲', name: '랜덤', aim: '다섯 중 하나', how: '다섯 목표 중 하나를 뽑아 시작합니다' }
-    ]);
+  /* ── 💾 이어하기 카드의 한 줄 — 현재 목표·진행률·선택 수 ── */
+  function resumeLine(saved) {
+    var bits = [];
+    var p = null;
+    try { p = Life.goalProgress(saved); } catch (e) {}
+    if (p) bits.push(p.emoji + ' ' + p.name + ' ' + Math.round(p.pct) + '%');
+    else bits.push('🕊️ 목표 없이');
+    if (saved.legacy) bits.push('🧬 ' + saved.legacy.gen + '대');
+    bits.push(saved.history.length + '개의 선택');
+    bits.push(saved.ended ? '엔딩' : (saved.grad ? '졸업 결산' : '진행 중'));
+    return bits.join(' · ');
   }
 
-  function goalHintText(id) {
-    if (id === 'random') return '다섯 목표 중 하나를 뽑아 시작합니다';
-    var g = Life.goalById(id);
-    if (!g) return Life.GOAL_FREE.how;
-    return g.aim + ' · ' + g.how;
+  /* ── 🎯 이번 생의 목표 (2026-12-04 · 스텝 1)
+     다섯 목표는 실제 능력치·인생 점수와 그대로 맞물린다. 자유·랜덤은 아래 한 줄에 따로 둔다.
+     고른 값은 localStorage 에 남아 다음 판의 기본값이 된다. */
+  function goalFreeList() {
+    return [
+      Life.GOAL_FREE,
+      { id: 'random', emoji: '🎲', name: '랜덤', title: '다섯 중 하나',
+        aim: '무작위', how: '다섯 목표 중 하나를 뽑아 시작합니다' }
+    ];
   }
 
   function renderGoals() {
     var row = $('goalRow');
-    if (!row) return;
-    row.innerHTML = goalChipList().map(function (g) {
-      var on = g.id === pickedGoal;
-      return '<button type="button" class="goal-chip' + (on ? ' active' : '') + '"' +
-        ' data-goal="' + g.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
-        ' title="' + esc(goalHintText(g.id)) + '">' +
-        '<span class="gc-emoji" aria-hidden="true">' + g.emoji + '</span>' + esc(g.name) + '</button>';
-    }).join('');
-    var hint = $('goalHint');
-    if (hint) hint.textContent = goalHintText(pickedGoal);
+    if (row && Life && Life.GOALS) {
+      row.innerHTML = Life.GOALS.map(function (g) {
+        var on = g.id === pickedGoal;
+        return '<button type="button" class="goal-card' + (on ? ' active' : '') + '"' +
+          ' data-goal="' + g.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+          ' title="' + esc(g.how) + '">' +
+          '<span class="goc-emoji" aria-hidden="true">' + g.emoji + '</span>' +
+          '<span class="goc-body">' +
+            '<span class="goc-name">' + esc(g.name) + '<i>' + esc(g.title) + '</i></span>' +
+            '<span class="goc-how">' + esc(g.how) + '</span>' +
+          '</span>' +
+          '<span class="goc-check" aria-hidden="true">✓</span>' +
+          '</button>';
+      }).join('');
+    }
+    var extra = $('goalExtraRow');
+    if (extra) {
+      extra.innerHTML = goalFreeList().map(function (g) {
+        var on = g.id === pickedGoal;
+        return '<button type="button" class="gfree' + (on ? ' active' : '') + '"' +
+          ' data-goal="' + g.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+          ' title="' + esc(g.how) + '">' +
+          '<span class="gf-emoji" aria-hidden="true">' + g.emoji + '</span>' +
+          '<span class="gf-body"><b>' + esc(g.name) + '</b><i>' + esc(g.title) + '</i></span>' +
+          '</button>';
+      }).join('');
+    }
+    renderWhoSummary();
   }
 
   /* ── ⚡ 진행 속도 칩 (2026-11-28) ── */
@@ -160,6 +189,7 @@
     if (hint) hint.textContent = Life.modeOf(pickedMode).hint || '';
     var start = $('screen-start');
     if (start) start.classList.toggle('has-fast', pickedMode === 'fast');
+    renderWhoSummary();
   }
 
   /* ── 출발 시나리오 칩 ── */
@@ -168,13 +198,14 @@
     if (!row || !Life || !Life.SCENARIOS) return;
     row.innerHTML = Life.SCENARIOS.map(function (sc) {
       var on = sc.id === pickedScenario;
-      return '<button type="button" class="scenario-chip' + (on ? ' active' : '') + '"' +
+      return '<button type="button" class="scenario-card' + (on ? ' active' : '') + '"' +
         ' data-sc="' + sc.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
         ' title="' + esc(sc.desc) + '">' +
-        '<span class="sc-emoji" aria-hidden="true">' + sc.emoji + '</span>' + esc(sc.short) + '</button>';
+        '<span class="scc-emoji" aria-hidden="true">' + sc.emoji + '</span>' +
+        '<span class="scc-body"><b>' + esc(sc.short) + '</b><i>' + esc(sc.hint) + '</i></span>' +
+        '</button>';
     }).join('');
-    var hint = $('scenarioHint');
-    if (hint) hint.textContent = Life.scenarioOf(pickedScenario).hint || '';
+    renderWhoSummary();
   }
 
   /* ── 가문 이어받기 줄 (전당에 내 기록이 있을 때만 보인다) ── */
@@ -213,6 +244,7 @@
     $('legacySub').textContent = cur
       ? cur.family + ' · 유산 ' + cur.heirText + ' · ' + cur.bonus.label + ' +' + cur.bonus.amount
       : '이전 회차의 재산·재능을 물려받아 시작할 수 있어요';
+    renderWhoSummary();
   }
 
   function openLegacyModal() {
@@ -261,7 +293,58 @@
     toast(cur ? '🧬 ' + cur.family + ' · ' + cur.gen + '대' : '새 인물로 시작합니다');
   }
 
+  /* ── 3단계 아래 '고른 것 확인' — 목표·시작·출발 한눈에 ── */
+  function renderWhoSummary() {
+    var el = $('whoSummary');
+    if (!el || !Life) return;
+    var goal;
+    if (pickedGoal === 'random') goal = { emoji: '🎲', name: '랜덤', aim: '다섯 중 하나' };
+    else if (pickedGoal === 'free') goal = { emoji: '🕊️', name: '자유', aim: '목표 없이' };
+    else goal = Life.goalById(pickedGoal) || { emoji: '🎯', name: '자산', aim: '' };
+    var age = null;
+    (Life.START_AGES || []).forEach(function (a) { if (a.age === pickedAge) age = a; });
+    var sc = Life.scenarioOf(pickedScenario);
+    var lg = currentAncestor();
+    var rows = [
+      ['🎯', '이번 생의 목표', goal.name + (goal.aim ? ' · ' + goal.aim : '')],
+      ['👶', '시작', age ? age.age + '세 · ' + age.label : pickedAge + '세'],
+      ['🏠', '출발', sc.short + (lg ? ' · 🧬 ' + lg.gen + '대' : '')]
+    ];
+    el.innerHTML = rows.map(function (r) {
+      return '<div class="ws-row"><span class="ws-emoji" aria-hidden="true">' + r[0] + '</span>' +
+        '<span class="ws-label">' + esc(r[1]) + '</span>' +
+        '<b class="ws-value">' + esc(r[2]) + '</b></div>';
+    }).join('');
+  }
+
+  /* ── 시작 화면 네 화면 전환 (홈 → 목표 → 나이·시나리오 → 캐릭터) ── */
+  function showStartStep(n, opts) {
+    startStep = Math.max(0, Math.min(START_PANES.length - 1, Number(n) || 0));
+    var sec = $('screen-start');
+    if (!sec) return;
+    sec.setAttribute('data-step', START_PANES[startStep]);
+    if (startStep === 3) renderWhoSummary();
+    Array.prototype.forEach.call(sec.querySelectorAll('.start-pane'), function (pane) {
+      var on = pane.getAttribute('data-pane') === START_PANES[startStep];
+      pane.classList.toggle('active', on);
+      if (!on) return;
+      var scroller = pane.querySelector('.step-body') || pane.querySelector('.start-scroll');
+      if (scroller) scroller.scrollTop = 0;
+    });
+    // 단계를 옮길 때 이름 입력의 키보드가 남아 있지 않게 닫는다
+    if (opts && opts.blur && document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+  }
+
   function bindStart() {
+    // ── 스텝 이동 ──
+    var nav = { newStartBtn: 1, step1Back: 0, step1Next: 2, step2Back: 1, step2Next: 3, step3Back: 2 };
+    Object.keys(nav).forEach(function (id) {
+      var btn = $(id);
+      if (btn) btn.addEventListener('click', function () { showStartStep(nav[id], { blur: true }); });
+    });
+
     $('ageGrid').addEventListener('click', function (e) {
       var btn = e.target.closest('.age-card');
       if (!btn) return;
@@ -272,21 +355,24 @@
     });
 
     $('scenarioRow').addEventListener('click', function (e) {
-      var chip = e.target.closest('.scenario-chip');
+      var chip = e.target.closest('.scenario-card');
       if (!chip) return;
       pickedScenario = chip.dataset.sc;
       renderScenarios();
       if (window.Sfx) window.Sfx.pick();
     });
 
-    var goalRow = $('goalRow');
-    if (goalRow) goalRow.addEventListener('click', function (e) {
-      var chip = e.target.closest('.goal-chip');
-      if (!chip) return;
-      pickedGoal = chip.dataset.goal;
-      try { localStorage.setItem(GOAL_KEY, pickedGoal); } catch (err) {}
-      renderGoals();
-      if (window.Sfx) window.Sfx.pick();
+    ['goalRow', 'goalExtraRow'].forEach(function (id) {
+      var row = $(id);
+      if (!row) return;
+      row.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-goal]');
+        if (!chip) return;
+        pickedGoal = chip.dataset.goal;
+        try { localStorage.setItem(GOAL_KEY, pickedGoal); } catch (err) {}
+        renderGoals();
+        if (window.Sfx) window.Sfx.pick();
+      });
     });
 
     var modeRow = $('modeRow');
@@ -403,6 +489,8 @@
     ['start', 'play', 'ending', 'grad', 'hall'].forEach(function (n) {
       var el = $('screen-' + n);
       if (el) el.classList.toggle('active', n === name);
+      // 시작 화면으로 돌아오면 언제나 홈부터 (전당·새로 시작 뒤)
+      if (n === 'start' && n === name) showStartStep(0);
     });
     var st = $('screen-' + name);
     if (st) st.scrollTop = 0;
