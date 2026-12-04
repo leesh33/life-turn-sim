@@ -32,6 +32,7 @@ const SUITE = [
   ['health', 'test/health.js'],
   ['second-act', 'test/second-act.js'],
   ['ads', 'test/ads.js'],
+  ['goal', 'test/goal.js'],
   ['ux', 'test/ux.js']
 ];
 

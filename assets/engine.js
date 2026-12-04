@@ -178,6 +178,159 @@
   function randInt(s, min, max) { return min + Math.floor(rand(s) * (max - min + 1)); }
   function pick(s, arr) { return arr[Math.floor(rand(s) * arr.length)]; }
 
+  /* ═════════════ 이번 생의 목표 (2026-12-04) ═════════════
+     유저 피드백 — "가이드가 없고 목적지 없이 설문조사 같다".
+     시작할 때 목표를 하나 고르고, 플레이 내내 HUD 에 진행률을 띄우며,
+     80세(또는 건강 조기 엔딩)에 달성 여부를 판정한다.
+       · 목표는 일곱 능력치와 인생 점수(엔딩 등급식)에 그대로 맞물린다 — 게임 수치는 건드리지 않는다.
+         (밸런스 무변경: 목표는 '어디를 향해 고를지'만 정한다)
+       · 진행률 = (지금 값 - 이번 생 출발 값) / (목표 값 - 이번 생 출발 값) × 100
+         → 1세에 태어나면 0%, 목표에 닿으면 100%. 출발 값은 새 게임 때 한 번 정해 저장한다.
+       · 페이스 = 같은 나이에 '있어야 할 진행률'과 비교. 목표마다 곡선이 있고(재산은 후반에 몰린다),
+         없으면 나이 비례로 본다. 20·40·60세 중간 점검과 HUD 상세가 이 값을 쓴다.
+       · 자유 — 목표 없이 인생 등급으로만 마무리. 랜덤 — 시작할 때 다섯 중 하나를 뽑는다(앱이 정한다). */
+  var GOALS = [
+    { id: 'asset', emoji: '💰', name: '자산', title: '부의 정점', key: 'asset', target: 50000,
+      aim: '재산 5억', noun: '재산', how: '80세에 재산 5억을 남깁니다',
+      curve: [[20, 0.02], [30, 0.12], [40, 0.35], [55, 0.65], [70, 0.9], [80, 1]] },
+    { id: 'health', emoji: '💪', name: '건강', title: '건강한 장수', key: 'hp', target: 70,
+      aim: '체력 70', noun: '체력', how: '80세까지 체력 70을 지킵니다' },
+    { id: 'happy', emoji: '😊', name: '행복', title: '마음의 평안', key: 'mental', target: 83,
+      aim: '멘탈 83', noun: '멘탈', how: '80세에 멘탈 83을 남깁니다' },
+    { id: 'social', emoji: '🤝', name: '인맥', title: '사람의 인연', key: 'social', target: 81,
+      aim: '호감도 81', noun: '호감도', how: '80세에 호감도 81을 남깁니다' },
+    { id: 'honor', emoji: '🏆', name: '명예', title: '이름을 남기다', key: 'score', target: 71,
+      aim: '인생 점수 71점', noun: '인생 점수', how: '80세 인생 등급 A — 다섯 중 가장 어려운 목표' }
+  ];
+  var GOAL_BY_ID = {};
+  GOALS.forEach(function (g) { GOAL_BY_ID[g.id] = g; });
+  var GOAL_FREE = { id: 'free', emoji: '🕊️', name: '자유', title: '자유로운 인생', key: null, target: null,
+    aim: '목표 없이', noun: '인생', how: '목표 없이 마음 가는 대로 살아 봅니다' };
+  var GOAL_CHECKPOINTS = [20, 40, 60];
+
+  function goalById(id) { return GOAL_BY_ID[id] || null; }
+
+  // 새 게임의 목표 — 지금 능력치를 '출발 값'으로 박아 둔다(저장·불러오기에 남는다)
+  function makeGoal(id, s) {
+    var g = goalById(id) || GOAL_FREE;
+    var base = 0;
+    if (g.key === 'score') base = round1(lifeScore(s.stats));
+    else if (g.key) base = round1(s.stats[g.key]);
+    return { id: g.id, base: base, target: g.target };
+  }
+
+  function goalDefOf(s) {
+    if (!s || !s.goal) return GOAL_FREE;
+    return goalById(s.goal.id) || GOAL_FREE;
+  }
+
+  // 지금 진행률 — 목표가 없으면(자유) null
+  function goalProgress(s) {
+    var g = goalDefOf(s);
+    if (!g.key) return null;
+    var base = typeof s.goal.base === 'number' ? s.goal.base : 0;
+    var cur = g.key === 'score' ? round1(lifeScore(s.stats)) : s.stats[g.key];
+    var pct;
+    if (g.target === base) pct = cur >= g.target ? 100 : 0;
+    else pct = clamp(((cur - base) / (g.target - base)) * 100, 0, 100);
+    return {
+      id: g.id, emoji: g.emoji, name: g.name, title: g.title, key: g.key,
+      aim: g.aim, noun: g.noun || g.name, how: g.how, target: g.target, base: base, cur: cur,
+      pct: round1(pct), done: cur >= g.target, left: Math.max(0, round1(g.target - cur))
+    };
+  }
+
+  // 같은 나이에 '있어야 할 진행률' (%) — 목표별 곡선, 없으면 나이 비례
+  function goalExpectedPct(s) {
+    var g = goalDefOf(s);
+    if (!g.key) return null;
+    var start = s.startAge || 1;
+    if (g.curve) {
+      var pts = g.curve;
+      if (s.age <= pts[0][0]) return pts[0][1] * 100;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var a = pts[i], b = pts[i + 1];
+        if (s.age >= a[0] && s.age <= b[0]) {
+          var t = (s.age - a[0]) / Math.max(1, b[0] - a[0]);
+          return (a[1] + (b[1] - a[1]) * t) * 100;
+        }
+      }
+      return 100;
+    }
+    var span = Math.max(1, END_AGE - start);
+    return clamp(((s.age - start) / span) * 100, 0, 100);
+  }
+
+  /* 페이스 판정 — HUD·중간 점검·엔딩이 같은 기준을 쓴다
+     ahead(10%p 이상 앞섬) / on / behind(10%p 이상 뒤짐) / done */
+  function goalPace(s) {
+    var p = goalProgress(s);
+    if (!p) return null;
+    var exp = goalExpectedPct(s);
+    var diff = round1(p.pct - exp);
+    var level = p.pct >= 100 ? 'done' : diff >= 10 ? 'ahead' : diff >= -10 ? 'on' : 'behind';
+    return { pct: p.pct, expected: round1(exp), diff: diff, level: level, progress: p };
+  }
+
+  var GOAL_PACE_TEXT = {
+    done: '목표를 이미 넘었어요. 지금 페이스면 달성 확실!',
+    ahead: '지금 페이스면 목표 달성 유력!',
+    on: '목표 페이스에 맞춰 가고 있어요.'
+  };
+  // 받침에 맞춰 조사를 고른다 — '체력을' · '호감도를' · '인생 점수를'
+  function josa(word, withJong, withoutJong) {
+    var code = word.charCodeAt(word.length - 1);
+    if (code < 0xac00 || code > 0xd7a3) return word + withoutJong;
+    return word + ((code - 0xac00) % 28 ? withJong : withoutJong);
+  }
+  function goalPaceText(pace) {
+    if (!pace) return '';
+    if (pace.level === 'behind') {
+      return '페이스가 조금 처져요. 앞으로 ' + josa(pace.progress.noun || '목표', '을', '를') + ' 더 챙겨야 해요.';
+    }
+    return GOAL_PACE_TEXT[pace.level] || GOAL_PACE_TEXT.on;
+  }
+
+  /* 엔딩 판정 — 도달한 인생의 목표 달성 여부 */
+  function goalVerdict(s) {
+    var g = goalDefOf(s);
+    var p = goalProgress(s);
+    if (!p) {
+      var gr = gradeOf(s);
+      return { free: true, id: 'free', emoji: g.emoji, name: g.name, title: g.title,
+        aim: g.aim, achieved: null, grade: gr.grade, gradeLabel: gr.label };
+    }
+    return { free: false, id: p.id, emoji: p.emoji, name: p.name, title: p.title, aim: p.aim, key: p.key,
+      achieved: p.done, pct: p.pct, cur: p.cur, target: p.target, left: p.left };
+  }
+
+  // 목표 값·남은 양의 사람 말 표기 (HUD 상세·중간 점검·엔딩 공통)
+  function goalAmountText(key, v) {
+    if (key === 'asset') return formatAsset(v);
+    if (key === 'score') return round1(v) + '점';
+    return String(Math.round(v));
+  }
+
+  // 20·40·60세 중간 점검 — 이번 진행에서 이 나이를 막 넘었는가
+  function checkpointDue(prevAge, age, s) {
+    var start = (s && s.startAge) || 1;
+    for (var i = 0; i < GOAL_CHECKPOINTS.length; i++) {
+      var t = GOAL_CHECKPOINTS[i];
+      if (start < t && prevAge < t && age >= t) return t;
+    }
+    return 0;
+  }
+
+  // 같은 나이·시점의 기준 표본 평균 점수 — 졸업 결산이 쓰는 기준 분포(LIFE_REFDIST)와 같은 표본
+  function peerScoreAt(age) {
+    var d = global.LIFE_REFDIST;
+    if (!d) return null;
+    var key = age <= 7 ? 'kindergarten' : age <= 13 ? 'elementary' : age <= 16 ? 'middle'
+      : age <= 19 ? 'high' : age <= 24 ? 'college' : null;
+    var t = key ? d[key] : null;
+    return t && typeof t.meanScore === 'number' ? t.meanScore : null;
+  }
+
   function stageOf(age) {
     for (var i = 0; i < STAGES.length; i++) {
       if (age >= STAGES[i].from && age <= STAGES[i].to) return STAGES[i];
@@ -818,12 +971,16 @@
       scenario: 'kr',
       generation: 1,
       legacy: null,
+      goal: null,
+      checkpoints: [],
       createdAt: Date.now()
     };
     // 출발 시나리오 → 가문 유산 순서로 얹는다 (유산이 마지막에 더해져야 상속액이 그대로 남는다)
     applyScenario(s, scenarioOf(opts.scenario));
     var legacy = legacyOf(opts.legacy);
     if (legacy) applyLegacy(s, legacy);
+    // 이번 생의 목표 — 시나리오·유산이 반영된 '지금 값'을 출발 값으로 박는다
+    s.goal = makeGoal(opts.goal, s);
     // 이전 회차의 인물 — 전당에 남은 내 기록에서 데려온다 (없으면 빈 배열)
     // 부모가 된 기록(가문 이어받기)은 부모님이므로 이번 인생의 인연 후보에서 뺀다
     s.cameos = pastCameos(s.name, legacy ? [legacy.name, legacy.spouse] : []);
@@ -1743,6 +1900,14 @@
     }
     // v6: 진행 속도 — 예전 저장본은 일반 모드(한 달씩)로 이어 간다
     if (s.mode !== 'fast') s.mode = 'normal';
+    /* 2026-12-04: 이번 생의 목표 — 목표가 없던 저장본은 '자유'로 이어 간다
+       (이미 출발한 인생의 출발 값을 되짚을 수 없으므로 뒤늦게 목표를 쥐여 주지 않는다) */
+    if (!s.goal || !(goalById(s.goal.id) || s.goal.id === 'free')) {
+      s.goal = { id: 'free', base: 0, target: null };
+    } else if (typeof s.goal.base !== 'number') {
+      s.goal.base = 0;
+    }
+    if (!Array.isArray(s.checkpoints)) s.checkpoints = [];
     s.v = SAVE_VERSION;
     return s;
   }
@@ -2078,7 +2243,8 @@
       health: healthOf(s),
       scenario: scenarioBrief(s.scenario),
       generation: s.generation || 1,
-      legacy: legacyBrief(s.legacy)
+      legacy: legacyBrief(s.legacy),
+      goal: goalVerdict(s)
     };
   }
 
@@ -2953,6 +3119,19 @@
     },
     START_AGES: START_AGES,
     MODES: MODES,
+    GOALS: GOALS,
+    GOAL_FREE: GOAL_FREE,
+    GOAL_CHECKPOINTS: GOAL_CHECKPOINTS,
+    goalById: goalById,
+    goalDefOf: goalDefOf,
+    goalProgress: goalProgress,
+    goalPace: goalPace,
+    goalPaceText: goalPaceText,
+    goalExpectedPct: goalExpectedPct,
+    goalVerdict: goalVerdict,
+    goalAmountText: goalAmountText,
+    peerScoreAt: peerScoreAt,
+    checkpointDue: checkpointDue,
     modeOf: modeOf,
     isFast: isFast,
     fastStrideOf: fastStrideOf,

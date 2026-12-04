@@ -34,10 +34,18 @@
         </div>
         <div class="brand-mark" aria-hidden="true">🎲</div>
         <h1>인생 한 <em>턴</em></h1>
-        <p class="brand-sub">
-          한 달에 한 번, 인생을 한 칸씩.<br />
-          당신의 선택이 다음 80년을 바꿉니다.
-        </p>
+        <!-- 🎲 3초 가이드 (2026-12-04) — "가이드가 없고 설문조사 같다"는 피드백.
+             룰 한 줄 + 3단계 흐름만. 시작 버튼과 함께 첫 화면에 들어오게 짧게 둔다. -->
+        <div class="guide-card" aria-label="게임 방법">
+          <p class="guide-lead">한 달에 한 번, 선택 하나. 그게 80년이 됩니다.</p>
+          <ol class="guide-steps">
+            <li><span class="gs-num" aria-hidden="true">①</span> 목표 선택</li>
+            <li class="gs-arrow" aria-hidden="true">→</li>
+            <li><span class="gs-num" aria-hidden="true">②</span> 선택지·스탯 성장</li>
+            <li class="gs-arrow" aria-hidden="true">→</li>
+            <li><span class="gs-num" aria-hidden="true">③</span> 80세 엔딩·도감</li>
+          </ol>
+        </div>
       </header>
 
       <button class="resume-card" id="resumeCard" hidden>
@@ -50,6 +58,15 @@
       </button>
 
       <div class="start-form">
+        <!-- 🎯 이번 생의 목표 (2026-12-04) — 실제 능력치·인생 점수와 맞물리는 다섯 목표 + 자유/랜덤 -->
+        <div class="goal-block">
+          <div class="goal-head">
+            <span class="goal-label">🎯 이번 생의 목표</span>
+            <span class="goal-hint" id="goalHint">재산 5억 · 80세에 재산 5억을 남깁니다</span>
+          </div>
+          <div class="goal-row" id="goalRow" role="group" aria-label="이번 생 목표 선택"></div>
+        </div>
+
         <h2 class="section-label">어디서부터 시작할까요?</h2>
         <div class="age-grid" id="ageGrid"></div>
 
@@ -130,6 +147,8 @@
         </div>
       </div>
       <div class="stats" id="stats"></div>
+      <!-- 🎯 이번 생 목표 진행률 — 누르면 중간 점검 카드 -->
+      <button type="button" class="goalhud" id="goalHud" aria-label="이번 생 목표"></button>
     </header>
 
     <main class="stage" id="stage">
@@ -273,6 +292,25 @@
       </header>
       <div class="lm-list" id="lmList"></div>
       <p class="lm-note">순재산의 6%(최대 2,500만 원)와 그 인생의 가장 높은 능력치 +3을 물려받습니다 · 빚은 물려받지 않습니다</p>
+    </div>
+  </div>
+
+  <!-- ───────────── 🎯 중간 점검 · 이번 생 목표 카드 ───────────── -->
+  <div class="cp-modal" id="cpModal" hidden aria-hidden="true">
+    <div class="cp-card" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+      <header class="cp-head">
+        <span class="cp-kicker" id="cpKicker">20세 · 중간 점검</span>
+        <button type="button" class="cp-x" id="cpClose" aria-label="닫기">✕</button>
+      </header>
+      <h2 class="cp-title" id="cpTitle">🎯 재산 5억</h2>
+      <div class="cp-goal">
+        <div class="cp-line"><span>진행률</span><b id="cpPct">0%</b></div>
+        <div class="cp-bar"><i id="cpFill"></i></div>
+        <p class="cp-note" id="cpNote">—</p>
+      </div>
+      <p class="cp-pace on" id="cpPace">목표 페이스에 맞춰 가고 있어요.</p>
+      <p class="cp-hint" id="cpHint">🏁 지금 상태로는 —</p>
+      <button type="button" class="btn primary big cp-go" id="cpGo">계속 살아가기 →</button>
     </div>
   </div>
 

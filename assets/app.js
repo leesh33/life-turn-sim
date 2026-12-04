@@ -27,9 +27,11 @@
   var SCENARIO_KEY = 'lifeTurnSim.scenario.v1';
   var GENDER_KEY = 'lifeTurnSim.gender.v1';     // 마지막에 고른 성별 — 다음 판의 기본값
   var MODE_KEY = 'lifeTurnSim.mode.v1';         // 마지막에 고른 진행 속도 — 다음 판의 기본값
+  var GOAL_KEY = 'lifeTurnSim.goal.v1';         // 마지막에 고른 이번 생 목표 — 다음 판의 기본값
   var FLASH_KEY = 'lifeTurnSim.flash.v1';      // 화면을 새로 열며 한 번 보여 줄 안내(삭제 완료 등)
   var pickedScenario = 'kr';
   var pickedMode = 'normal';
+  var pickedGoal = 'asset';
   var pickedLegacy = null;
   try {
     var savedScenario = localStorage.getItem(SCENARIO_KEY);
@@ -38,6 +40,8 @@
     if (savedGender === '남' || savedGender === '여' || savedGender === '랜덤') pickedGender = savedGender;
     var savedMode = localStorage.getItem(MODE_KEY);
     if (savedMode === 'fast' || savedMode === 'normal') pickedMode = savedMode;
+    var savedGoal = localStorage.getItem(GOAL_KEY);
+    if (savedGoal && (savedGoal === 'free' || savedGoal === 'random' || (Life && Life.goalById(savedGoal)))) pickedGoal = savedGoal;
   } catch (e) {}
 
   /* ── 5초 자동 넘김 ──
@@ -103,7 +107,40 @@
 
     renderScenarios();
     renderModes();
+    renderGoals();
     renderLegacy();
+  }
+
+  /* ── 🎯 이번 생의 목표 칩 (2026-12-04) ──
+     다섯 목표는 실제 능력치·인생 점수와 그대로 맞물린다. 자유·랜덤도 함께 둔다.
+     고른 값은 localStorage 에 남아 다음 판의 기본값이 된다. */
+  function goalChipList() {
+    if (!Life || !Life.GOALS) return [];
+    return Life.GOALS.concat([
+      Life.GOAL_FREE,
+      { id: 'random', emoji: '🎲', name: '랜덤', aim: '다섯 중 하나', how: '다섯 목표 중 하나를 뽑아 시작합니다' }
+    ]);
+  }
+
+  function goalHintText(id) {
+    if (id === 'random') return '다섯 목표 중 하나를 뽑아 시작합니다';
+    var g = Life.goalById(id);
+    if (!g) return Life.GOAL_FREE.how;
+    return g.aim + ' · ' + g.how;
+  }
+
+  function renderGoals() {
+    var row = $('goalRow');
+    if (!row) return;
+    row.innerHTML = goalChipList().map(function (g) {
+      var on = g.id === pickedGoal;
+      return '<button type="button" class="goal-chip' + (on ? ' active' : '') + '"' +
+        ' data-goal="' + g.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        ' title="' + esc(goalHintText(g.id)) + '">' +
+        '<span class="gc-emoji" aria-hidden="true">' + g.emoji + '</span>' + esc(g.name) + '</button>';
+    }).join('');
+    var hint = $('goalHint');
+    if (hint) hint.textContent = goalHintText(pickedGoal);
   }
 
   /* ── ⚡ 진행 속도 칩 (2026-11-28) ── */
@@ -242,6 +279,16 @@
       if (window.Sfx) window.Sfx.pick();
     });
 
+    var goalRow = $('goalRow');
+    if (goalRow) goalRow.addEventListener('click', function (e) {
+      var chip = e.target.closest('.goal-chip');
+      if (!chip) return;
+      pickedGoal = chip.dataset.goal;
+      try { localStorage.setItem(GOAL_KEY, pickedGoal); } catch (err) {}
+      renderGoals();
+      if (window.Sfx) window.Sfx.pick();
+    });
+
     var modeRow = $('modeRow');
     if (modeRow) modeRow.addEventListener('click', function (e) {
       var chip = e.target.closest('.mode-chip');
@@ -311,24 +358,35 @@
   function startGame() {
     var name = $('nameInput').value.trim() || '나';
     var legacyId = currentAncestor() ? pickedLegacy : null;
+    // 🎲 랜덤 — 다섯 목표 중 하나를 뽑아 그 목표로 시작한다(고른 칩은 '랜덤' 그대로 남긴다)
+    var goalId = pickedGoal;
+    if (goalId === 'random') {
+      var pool = Life.GOALS || [];
+      goalId = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : 'free';
+    }
     state = Life.newGame({
       name: name,
       gender: pickedGender,
       startAge: pickedAge,
       scenario: pickedScenario,
       legacy: legacyId,
-      mode: pickedMode
+      mode: pickedMode,
+      goal: goalId
     });
     try { localStorage.setItem(GENDER_KEY, pickedGender); } catch (e) {}
     // 미션 출발선(그 나이대에 들어설 때의 값)을 처음부터 저장본에 남긴다
     if (window.LifeAvatar) window.LifeAvatar.ensureBase(state);
     try { localStorage.setItem(SCENARIO_KEY, pickedScenario); } catch (e) {}
+    try { localStorage.setItem(GOAL_KEY, pickedGoal); } catch (e) {}
     Life.save(state);
     showScreen('play');
     renderGame();
     if (window.Sfx) window.Sfx.turn();
     var cameoCount = state.cameos ? state.cameos.length : 0;
+    var goalP = Life.goalProgress(state);
     var bits = [];
+    if (goalP) bits.push('🎯 ' + goalP.aim);
+    else bits.push('🕊️ 목표 없이');
     if (state.legacy) bits.push('🧬 ' + state.legacy.family + ' · ' + state.legacy.gen + '대');
     else if (state.scenario && state.scenario !== 'kr') {
       var sc = Life.scenarioOf(state.scenario);
@@ -336,12 +394,12 @@
     }
     if (cameoCount) bits.push('이전 인생 인물 ' + cameoCount + '명');
     if (state.mode === 'fast') bits.unshift('⚡ 빠른 모드');
-    toast(bits.length ? bits.join(' · ') + ' — 인생이 시작되었습니다' : '인생이 시작되었습니다');
+    toast(bits.join(' · ') + ' — 인생이 시작되었습니다');
   }
 
   /* ── 화면 전환 ── */
   function showScreen(name) {
-    if (name !== 'play') autoClear();
+    if (name !== 'play') { autoClear(); closeCheckpoint(); }
     ['start', 'play', 'ending', 'grad', 'hall'].forEach(function (n) {
       var el = $('screen-' + n);
       if (el) el.classList.toggle('active', n === name);
@@ -509,6 +567,46 @@
         '<div class="stat-bar"><i style="width:' + pct.toFixed(1) + '%' + barColor + '"></i></div>' +
         '</div>';
     }).join('');
+    // 목표 HUD 도 같은 값에서 나온다 — 능력치를 다시 그릴 때 늘 같이 갱신
+    renderGoalHud();
+  }
+
+  /* ── 🎯 이번 생의 목표 HUD ──
+     상단 상태바 바로 아래 한 줄 — 지금 고른 목표와 달성률이 늘 보인다.
+     누르면 중간 점검과 같은 카드가 열려 페이스·예상 등급을 자세히 본다. */
+  function goalNowText(p) {
+    var cur = Life.goalAmountText(p.key, p.cur);
+    var tgt = Life.goalAmountText(p.key, p.target);
+    if (p.key === 'score') return '지금 인생 점수 ' + cur + ' · 목표 ' + tgt;
+    if (p.key === 'asset') return '지금 재산 ' + cur + ' · 목표 ' + tgt;
+    return '지금 ' + p.name + ' ' + cur + ' · 목표 ' + tgt;
+  }
+
+  function renderGoalHud() {
+    var host = $('goalHud');
+    if (!host || !state || !Life.goalPace) return;
+    var pace = Life.goalPace(state);
+    if (!pace) {
+      // 🕊️ 자유 — 목표 없이 인생 점수(등급)만 보여 준다
+      var score = Life.lifeScore(state.stats);
+      var free = Life.scoreGrade(score);
+      host.dataset.pace = 'free';
+      host.innerHTML =
+        '<span class="gh-tag">🕊️ 자유</span>' +
+        '<span class="gh-name">인생 점수 ' + Math.round(score) + '점</span>' +
+        '<span class="gh-bar"><i style="width:' + Math.max(3, Math.min(100, score)).toFixed(1) + '%"></i></span>' +
+        '<span class="gh-pct">' + esc(free.grade) + '등급</span>';
+      host.setAttribute('aria-label', '이번 생 목표 — 없음(자유) · 지금 인생 등급 ' + free.grade + ' ' + free.label);
+      return;
+    }
+    var p = pace.progress;
+    host.dataset.pace = pace.level;
+    host.innerHTML =
+      '<span class="gh-tag">🎯 이번 생</span>' +
+      '<span class="gh-name">' + esc(p.aim) + '</span>' +
+      '<span class="gh-bar"><i style="width:' + Math.max(2, p.pct).toFixed(1) + '%"></i></span>' +
+      '<span class="gh-pct">' + (p.done ? '달성 ✓' : Math.round(p.pct) + '%') + '</span>';
+    host.setAttribute('aria-label', '이번 생 목표 ' + p.aim + ' · ' + Math.round(p.pct) + '퍼센트 · ' + Life.goalPaceText(pace));
   }
 
   function pulseStats(deltas) {
@@ -562,7 +660,7 @@
         '<div class="av-bubble"><span>' + esc(line) + '</span></div>' +
         '<div class="av-mission" id="avMission" data-done="' + (m.done ? '1' : '0') + '"' +
           ' aria-label="' + esc(m.label + ' ' + m.goal + ' ' + (m.done ? '달성' : m.pct + '퍼센트')) + '">' +
-          '<span class="am-chip">🎯 ' + esc(m.label) + '</span>' +
+          '<span class="am-chip">⭐ ' + esc(m.label) + '</span>' +
           '<span class="am-goal">' + esc(m.goal) + '</span>' +
           '<span class="am-pct">' + (m.done ? '달성 ✓' : (m.inDebt ? m.curText : m.pct + '%')) + '</span>' +
           '<span class="am-bar"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
@@ -617,7 +715,7 @@
     if (!got) return null;
     missionFlash = true;
     if (window.Sfx) window.Sfx.mission();
-    toast('🎯 ' + got.label + ' 달성! ' + got.bonusLabel + ' 보너스');
+    toast('⭐ ' + got.label + ' 달성! ' + got.bonusLabel + ' 보너스');
     if (navigator.vibrate) { try { navigator.vibrate([10, 40, 14]); } catch (e) {} }
     // 🎯 목표 달성 = 기분 좋은 순간 — 앱(1.0.1+)에서만, 기기당 한 번 평점 창을 청한다
     maybeAskReview();
@@ -1076,12 +1174,71 @@
     return months + '개월이 지났습니다';
   }
 
+  /* ═════════ 🎯 중간 점검 카드 (20 · 40 · 60세) ═════════
+     유저 피드백 — "목적지가 없이 설문조사 같다".
+     나이 마디마다 목표 진행률·페이스·예상 등급을 짧게 보여 주고, 버튼 하나로 바로 이어서 논다.
+     HUD 를 누를 때도 같은 카드가 열린다(이때는 '이번 생 목표'라는 머리). */
+  function goalGradeLine() {
+    var score = Life.lifeScore(state.stats);
+    var peer = Life.peerScoreAt ? Life.peerScoreAt(state.age) : null;
+    if (peer !== null && peer !== undefined) {
+      var diff = Math.round(score - peer);
+      return '🏁 같은 나이 평균 <b>' + Math.round(peer) + '점</b> · 지금 <b>' + Math.round(score) + '점</b>' +
+        (diff >= 0 ? ' (' + diff + '점 앞섬)' : ' (' + Math.abs(diff) + '점 뒤짐)');
+    }
+    var gr = Life.scoreGrade(score);
+    return '🏁 지금 상태로 결산하면 <b>' + esc(gr.grade) + '등급 · ' + esc(gr.label) + '</b>';
+  }
+
+  function openCheckpoint(age) {
+    if (!state || !$('cpModal')) return;
+    var pace = Life.goalPace(state);
+    var finalAge = Math.min(state.age, Life.END_AGE);
+    var kicker = age
+      ? age + '세 · 중간 점검'
+      : Life.ageMonthLabel(state.age, state.month) + ' · 이번 생 목표';
+    $('cpKicker').textContent = kicker;
+
+    if (!pace) {
+      // 자유 — 목표 없이도 지금 위치만 알려 준다
+      var score = Math.max(0, Math.min(100, Life.lifeScore(state.stats)));
+      $('cpTitle').textContent = '🕊️ 자유로운 인생';
+      $('cpPct').textContent = Math.round(score) + '점';
+      $('cpFill').style.width = Math.max(3, score).toFixed(1) + '%';
+      $('cpNote').textContent = '목표 없이 마음 가는 대로 · 지금 인생 점수 ' + Life.goalAmountText('score', score);
+      $('cpPace').textContent = finalAge >= 65 ? '마무리가 가까워요. 지금대로면 이 점수로 결산합니다.' : '목표 없이도 괜찮아요. 어떤 인생이든 도감에 남습니다.';
+      $('cpPace').className = 'cp-pace on';
+    } else {
+      var p = pace.progress;
+      $('cpTitle').textContent = p.emoji + ' ' + p.aim;
+      $('cpPct').textContent = p.done ? '달성 ✓' : Math.round(p.pct) + '%';
+      $('cpFill').style.width = Math.max(2, p.pct).toFixed(1) + '%';
+      $('cpNote').textContent = goalNowText(p) + (p.done ? ' · 이미 넘었습니다' : ' · ' + Life.goalAmountText(p.key, p.left) + ' 남음');
+      $('cpPace').textContent = Life.goalPaceText(pace);
+      $('cpPace').className = 'cp-pace ' + pace.level;
+    }
+    $('cpHint').innerHTML = goalGradeLine() + (finalAge >= Life.END_AGE - 5 ? ' · 곧 결산' : '');
+    $('cpGo').textContent = finalAge >= Life.END_AGE - 5 ? '계속 살기 →' : '계속 살아가기 →';
+    $('cpModal').hidden = false;
+    $('cpModal').setAttribute('aria-hidden', 'false');
+    if (window.Sfx) window.Sfx.pick();
+  }
+
+  function closeCheckpoint() {
+    if (!$('cpModal')) return;
+    $('cpModal').hidden = true;
+    $('cpModal').setAttribute('aria-hidden', 'true');
+  }
+
   function advance() {
     autoClear();
     if (!state || !state.current || state.current.chosen === null) return;
     if (window.Sfx) window.Sfx.turn();
+    var prevAge = state.age;
     var res = Life.advance(state);
     if (!res.ok) return;
+    // 🎯 20·40·60세 마디를 막 넘었는가 — 졸업·엔딩 화면과는 겹치지 않는다
+    var cpAge = (res.ended || res.graduation) ? 0 : Life.checkpointDue(prevAge, state.age, state);
     var mission = res.ended ? null : checkMissionNow();
     Life.save(state);
 
@@ -1134,6 +1291,12 @@
         } else if (hh.level === 'warn' && hh.changed) {
           toast('⚠️ 몸이 신호를 보냅니다 · 회복을 미루면 인생이 일찍 끝납니다');
         }
+      }
+      if (cpAge) {
+        if (!Array.isArray(state.checkpoints)) state.checkpoints = [];
+        if (state.checkpoints.indexOf(cpAge) === -1) state.checkpoints.push(cpAge);
+        Life.save(state);
+        openCheckpoint(cpAge);
       }
     }, 600);
   }
@@ -1638,6 +1801,28 @@
      isFinal=false → 플레이 중 '요약' (인생은 계속된다 — 등급·결과 카드를 내지 않는다) */
   var lastEndingFinal = true;
 
+  /* 🎯 이번 생의 목표 결과 — 엔딩·인생 요약 맨 위에 배지로 붙는다 */
+  function endGoalHtml(g, finalAge) {
+    if (!g) return '';
+    if (g.free) {
+      return '<div class="end-goal free">' +
+        '<span class="eg-emoji" aria-hidden="true">🕊️</span>' +
+        '<div class="eg-body"><b>목표 없이 산 인생</b><span>' + esc(g.grade) + '등급 · ' + esc(g.gradeLabel) + '</span></div>' +
+        '</div>';
+    }
+    var curText = Life.goalAmountText(g.key, g.cur);
+    var tgtText = Life.goalAmountText(g.key, g.target);
+    var leftText = Life.goalAmountText(g.key, g.left);
+    var line = finalAge + '세 ' + curText +
+      (g.achieved ? ' · 목표 ' + tgtText + '을 넘었습니다' : ' · 목표 ' + tgtText + '까지 ' + leftText + ' 모자랐습니다');
+    return '<div class="end-goal ' + (g.achieved ? 'hit' : 'miss') + '">' +
+      '<span class="eg-emoji" aria-hidden="true">🎯</span>' +
+      '<div class="eg-body"><b>' + (g.achieved ? '목표 달성 · ' : '목표 미달 · ') + esc(g.aim) + '</b>' +
+      '<span>' + esc(line) + '</span></div>' +
+      (g.achieved ? '<span class="eg-badge">달성</span>' : '<span class="eg-badge">' + Math.round(g.pct) + '%</span>') +
+      '</div>';
+  }
+
   function renderEnding(isFinal) {
     if (!state) return;
     if (state.grad && state.grad.registered) { renderGradEnding(); return; }
@@ -1669,6 +1854,7 @@
           '</div>'
         : '<div class="sum-live"><span class="sum-live-chip">진행 중</span>' +
             '<span>' + Life.ageMonthLabel(state.age, state.month) + ' · 선택 ' + sum.turns + '개</span></div>') +
+      (isFinal ? endGoalHtml(sum.goal, finalAge) : '') +
       '<div class="ending-card">' +
         (window.LifeAvatar ? '<div class="end-avatar">' + window.LifeAvatar.svg(state) +
           '<span>' + (state.gender === '여' ? '여성' : '남성') + ' · ' + finalAge + '세의 모습</span></div>' : '') +
@@ -2105,6 +2291,19 @@
     var fbPlay = $('fbBtnPlay');
     if (fbPlay) fbPlay.addEventListener('click', openFeedback);
 
+    // 🎯 이번 생 목표 HUD · 중간 점검 카드
+    var goalHud = $('goalHud');
+    if (goalHud) goalHud.addEventListener('click', function () {
+      if (!state) return;
+      autoClear();
+      openCheckpoint(0);
+    });
+    if ($('cpClose')) $('cpClose').addEventListener('click', closeCheckpoint);
+    if ($('cpGo')) $('cpGo').addEventListener('click', closeCheckpoint);
+    if ($('cpModal')) $('cpModal').addEventListener('click', function (e) {
+      if (e.target === $('cpModal')) closeCheckpoint();
+    });
+
     ['rewardUndo', 'rewardReroll', 'rewardHeal'].forEach(function (id) {
       var btn = $(id);
       if (!btn) return;
@@ -2167,6 +2366,7 @@
         closeTitleBook();
         closeShareCard();
         closeLegacyModal();
+        closeCheckpoint();
       }
     });
   }
