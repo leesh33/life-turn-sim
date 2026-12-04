@@ -1298,9 +1298,11 @@
       }
       if (cpAge) {
         if (!Array.isArray(state.checkpoints)) state.checkpoints = [];
-        if (state.checkpoints.indexOf(cpAge) === -1) state.checkpoints.push(cpAge);
-        Life.save(state);
-        openCheckpoint(cpAge);
+        if (state.checkpoints.indexOf(cpAge) === -1) {
+          state.checkpoints.push(cpAge);
+          Life.save(state);
+          openCheckpoint(cpAge);
+        }
       }
     }, 600);
   }
