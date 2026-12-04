@@ -29,49 +29,249 @@
        스크롤 없이 한 화면에 들어오게 높이를 나눠 쓴다. -->
   <section id="screen-start" class="screen active">
 
-    <!-- ① 메인 홈 -->
+    <!-- ① 메인 홈 — 시안 3 · 계절·하루의 빛 파노라마 (2026-12-04)
+         봄(5세) → 여름(20세) → 가을(45세 부모) → 겨울(75세) 네 계절이 한 폭으로 이어진다.
+         배너는 남는 높이를 그대로 먹고(짧은 화면에서만 압축), 아래 카드·타일은 고정 높이다. -->
     <div class="start-pane active" data-pane="home">
-      <div class="start-scroll">
-        <div class="home-hero">
-          <header class="brand">
-            <div class="brand-mark" aria-hidden="true">🎲</div>
-            <h1>인생 한 <em>턴</em></h1>
-            <p class="brand-sub">한 달에 한 번, 선택 하나. 그게 80년이 됩니다.</p>
-          </header>
+      <div class="start-scroll home-scroll">
+
+        <div class="season-banner">
+          <!-- ── 봄 · 5세 아기 · 벚꽃 ── -->
+          <div class="season-panel p-spring">
+            <svg class="season-scene" viewBox="0 0 98 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="skySpr" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#F7FBEE" /><stop offset="1" stop-color="#E1EEC7" />
+                </linearGradient>
+              </defs>
+              <rect width="98" height="300" fill="url(#skySpr)" />
+              <path d="M2 58 q24 10 44 34" stroke="#BCA48B" stroke-width="2.6" fill="none" stroke-linecap="round" />
+              <circle cx="16" cy="62" r="12" fill="#F2C3BE" />
+              <circle cx="33" cy="74" r="9" fill="#F8DDD8" />
+              <circle cx="8" cy="78" r="8" fill="#F5D3CE" />
+              <circle cx="45" cy="90" r="6" fill="#FAE7E3" />
+              <circle cx="23" cy="84" r="4.6" fill="#FBE9E6" />
+              <circle cx="74" cy="116" r="6" fill="#F6D8D4" opacity=".8" />
+              <path d="M0 232 q26 -10 50 -4 q26 5 48 -2 v74 H0 Z" fill="#C6D9AC" />
+              <path d="M0 254 q30 -7 52 -2 q24 5 46 -1 v49 H0 Z" fill="#B7CD9B" />
+              <g stroke="#A0BC85" stroke-width="2" stroke-linecap="round" opacity=".9">
+                <path d="M12 276 v-7" /><path d="M17 277 v-4" /><path d="M80 274 v-6" />
+              </g>
+            </svg>
+            <div class="season-fx" aria-hidden="true">
+              <i class="fx petal" style="--x:16%;--s:7px;--d:11s;--dl:.3s;--drift:18px"></i>
+              <i class="fx petal" style="--x:52%;--s:5px;--d:9.4s;--dl:2.1s;--drift:-10px"></i>
+              <i class="fx petal" style="--x:78%;--s:6px;--d:13s;--dl:4.6s;--drift:12px"></i>
+              <i class="fx petal" style="--x:36%;--s:4px;--d:8.6s;--dl:6.2s;--drift:-14px"></i>
+            </div>
+            <div class="season-walker w1"><div class="sw-bob">
+              <svg viewBox="0 0 60 90" aria-hidden="true" focusable="false">
+                <circle cx="28" cy="58" r="12" fill="#563F2D" />
+                <path d="M16 66 q12 -8 24 0 l4 16 q-16 5 -32 0 z" fill="#563F2D" />
+                <path d="M14 80 q-6 2 -8 6" stroke="#563F2D" stroke-width="5" fill="none" stroke-linecap="round" />
+                <path d="M42 80 q6 2 8 6" stroke="#563F2D" stroke-width="5" fill="none" stroke-linecap="round" />
+                <path d="M24 48 q3 -6 8 -3" stroke="#563F2D" stroke-width="3.4" fill="none" stroke-linecap="round" />
+              </svg>
+            </div></div>
+            <span class="season-tag"><b>봄</b><span>5세</span></span>
+          </div>
+
+          <!-- ── 여름 · 20세 청년 · 햇살 ── -->
+          <div class="season-panel p-summer">
+            <svg class="season-scene" viewBox="0 0 98 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="skySum" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#D2EDFA" /><stop offset="1" stop-color="#BCE2F3" />
+                </linearGradient>
+              </defs>
+              <rect width="98" height="300" fill="url(#skySum)" />
+              <path d="M30 238 v-42" stroke="#8B7A61" stroke-width="3.4" stroke-linecap="round" />
+              <circle cx="30" cy="180" r="25" fill="#A3C795" />
+              <circle cx="10" cy="196" r="13.5" fill="#B7D5A8" />
+              <circle cx="50" cy="194" r="12.5" fill="#8FB983" />
+              <path d="M0 232 q26 -10 50 -4 q26 5 48 -2 v74 H0 Z" fill="#ADD0A6" />
+              <path d="M0 254 q30 -7 52 -2 q24 5 46 -1 v49 H0 Z" fill="#9CC396" />
+              <g stroke="#7E97A8" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8">
+                <path d="M14 108 q4 -4 8 0" /><path d="M22 108 q4 -4 8 0" />
+              </g>
+            </svg>
+            <div class="season-fx" aria-hidden="true">
+              <span class="fx-sun"></span>
+            </div>
+            <div class="season-walker w2"><div class="sw-bob">
+              <svg viewBox="0 0 60 90" aria-hidden="true" focusable="false">
+                <circle cx="26" cy="20" r="10" fill="#2E4059" />
+                <path d="M16 32 q10 -5 20 0 l3 26 h-6 l-1 22 h-5 l-2 -20 -2 20 h-5 l-1 -22 h-6 z" fill="#2E4059" />
+                <path d="M35 36 q6 6 5 16" stroke="#2E4059" stroke-width="5" fill="none" stroke-linecap="round" />
+                <path d="M13 36 q-6 7 -5 17" stroke="#2E4059" stroke-width="5" fill="none" stroke-linecap="round" />
+                <rect x="33" y="30" width="10" height="16" rx="4" fill="#2E4059" />
+              </svg>
+            </div></div>
+            <span class="season-tag"><b>여름</b><span>20세</span></span>
+          </div>
+
+          <!-- ── 가을 · 45세 부모와 아이 · 단풍 ── -->
+          <div class="season-panel p-autumn">
+            <svg class="season-scene" viewBox="0 0 98 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="skyAut" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FDE6C6" /><stop offset="1" stop-color="#F7CFA2" />
+                </linearGradient>
+              </defs>
+              <rect width="98" height="300" fill="url(#skyAut)" />
+              <path d="M32 238 v-42" stroke="#93775A" stroke-width="3.2" stroke-linecap="round" />
+              <circle cx="32" cy="184" r="24" fill="#E5AE78" />
+              <circle cx="12" cy="198" r="13.5" fill="#F0C597" />
+              <circle cx="52" cy="196" r="12.5" fill="#D79A62" />
+              <path d="M0 232 q26 -10 50 -4 q26 5 48 -2 v74 H0 Z" fill="#DDBF94" />
+              <path d="M0 254 q30 -7 52 -2 q24 5 46 -1 v49 H0 Z" fill="#CBA87C" />
+              <g fill="#C9834A" opacity=".85">
+                <path d="M64 136 q5 -4 9 0 q-5 4 -9 0 z" /><path d="M20 152 q4 -3 7 0 q-4 3 -7 0 z" />
+                <path d="M74 210 q4 -3 7 0 q-4 3 -7 0 z" />
+              </g>
+            </svg>
+            <div class="season-fx" aria-hidden="true">
+              <i class="fx leaf" style="--x:24%;--s:7px;--d:10s;--dl:.8s;--drift:14px"></i>
+              <i class="fx leaf" style="--x:62%;--s:6px;--d:12s;--dl:3.2s;--drift:-12px"></i>
+              <i class="fx leaf" style="--x:44%;--s:5px;--d:8.8s;--dl:5.4s;--drift:10px"></i>
+            </div>
+            <div class="season-walker w3"><div class="sw-bob">
+              <svg viewBox="0 0 60 90" aria-hidden="true" focusable="false">
+                <circle cx="20" cy="24" r="9.5" fill="#633718" />
+                <path d="M11 35 q9 -4 18 0 l3 24 h-5 l-1 22 h-5 l-2 -18 -2 18 h-5 l-1 -22 h-5 z" fill="#633718" />
+                <path d="M28 40 q8 4 9 12" stroke="#633718" stroke-width="4.6" fill="none" stroke-linecap="round" />
+                <circle cx="43" cy="58" r="6.6" fill="#633718" />
+                <path d="M37 66 q6 -3 12 0 l2 14 h-4 l-1 12 h-4 l-1 -10 -1 10 h-4 l-1 -12 h-4 z" fill="#633718" />
+                <path d="M38 70 q-5 -3 -9 -6" stroke="#633718" stroke-width="3.6" fill="none" stroke-linecap="round" />
+              </svg>
+            </div></div>
+            <span class="season-tag"><b>가을</b><span>45세</span></span>
+          </div>
+
+          <!-- ── 겨울 · 75세 노인 · 눈 ── -->
+          <div class="season-panel p-winter">
+            <svg class="season-scene" viewBox="0 0 98 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="skyWin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#EDE7F2" /><stop offset="1" stop-color="#D8CEE2" />
+                </linearGradient>
+              </defs>
+              <rect width="98" height="300" fill="url(#skyWin)" />
+              <path d="M72 238 v-46 m0 16 l-13 -13 m13 26 l14 -14 m0 -10 l10 -11" stroke="#9E958D" stroke-width="2.8" fill="none" stroke-linecap="round" />
+              <ellipse cx="72" cy="190" rx="16" ry="6.5" fill="#F3F0F6" />
+              <ellipse cx="57" cy="204" rx="8.5" ry="4.2" fill="#F7F5F9" />
+              <ellipse cx="87" cy="196" rx="7.5" ry="3.8" fill="#F7F5F9" />
+              <path d="M0 232 q26 -10 50 -4 q26 5 48 -2 v74 H0 Z" fill="#D6CFDC" />
+              <path d="M0 254 q30 -7 52 -2 q24 5 46 -1 v49 H0 Z" fill="#C6BDCD" />
+            </svg>
+            <div class="season-fx" aria-hidden="true">
+              <span class="fx-warm"></span>
+              <i class="fx snow" style="--x:14%;--s:3px;--d:8s;--dl:.2s;--drift:8px"></i>
+              <i class="fx snow" style="--x:38%;--s:2.4px;--d:10s;--dl:1.8s;--drift:-8px"></i>
+              <i class="fx snow" style="--x:62%;--s:3.2px;--d:9s;--dl:3.6s;--drift:10px"></i>
+              <i class="fx snow" style="--x:84%;--s:2.2px;--d:11s;--dl:5.2s;--drift:-6px"></i>
+            </div>
+            <div class="season-walker w4"><div class="sw-bob">
+              <svg viewBox="0 0 60 90" aria-hidden="true" focusable="false">
+                <circle cx="24" cy="28" r="9.5" fill="#45413B" />
+                <path d="M14 39 q10 -5 20 0 l3 24 h-5 l-1 20 h-5 l-2 -17 -2 17 h-5 l-1 -20 h-5 z" fill="#45413B" />
+                <path d="M33 44 q6 8 4 18" stroke="#45413B" stroke-width="4.6" fill="none" stroke-linecap="round" />
+                <path d="M44 88 L44 52 q0 -5 -5 -5" stroke="#45413B" stroke-width="3.4" fill="none" stroke-linecap="round" />
+                <path d="M14 28 q4 -6 10 -4" stroke="#45413B" stroke-width="4" fill="none" stroke-linecap="round" />
+              </svg>
+            </div></div>
+            <span class="season-tag"><b>겨울</b><span>75세</span></span>
+          </div>
+
+          <!-- 계절 경계 — 살짝 번지듯 겹친다 -->
+          <span class="season-blend b1" aria-hidden="true"></span>
+          <span class="season-blend b2" aria-hidden="true"></span>
+          <span class="season-blend b3" aria-hidden="true"></span>
+          <!-- 하루의 빛이 네 계절 위를 천천히 지나간다 -->
+          <span class="season-sheen" aria-hidden="true"></span>
+
+          <div class="season-topbar">
+            <span class="season-chip">
+              <svg class="chip-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5.6" fill="#FFFDF8" stroke="rgba(27,26,24,0.12)" />
+                <circle cx="8.2" cy="8.2" r="1.85" fill="#E0653C" /><circle cx="15.8" cy="8.2" r="1.85" fill="#3B3833" />
+                <circle cx="12" cy="12" r="1.85" fill="#3B3833" /><circle cx="8.2" cy="15.8" r="1.85" fill="#3B3833" />
+                <circle cx="15.8" cy="15.8" r="1.85" fill="#E0653C" />
+              </svg>
+              인생 한 턴
+            </span>
+            <span class="season-chip right">80년 · 한 달에 한 칸</span>
+          </div>
+        </div>
+
+        <div class="home-body">
+          <h1 class="home-title">한 달에 한 번, 선택 하나. <span class="ht-line">그게 <em>80년</em>이 됩니다.</span></h1>
+          <p class="home-lede">봄에 태어나 겨울에 앉기까지 — 이번 생을 한 걸음씩.</p>
 
           <div class="home-main">
-            <!-- 저장된 인생이 있을 때만 — 현재 나이·목표·요약 한 줄 -->
-            <button type="button" class="resume-card" id="resumeCard" hidden>
-              <span class="resume-left">
-                <span class="resume-label">이어하기</span>
-                <strong id="resumeName">—</strong>
-                <span class="resume-meta" id="resumeMeta">—</span>
+            <!-- 저장된 인생이 있을 때만 — 이름·나이·목표 진행률·선택 수 -->
+            <button type="button" class="hev primary home-resume" id="resumeCard" hidden>
+              <span class="hev-bar" aria-hidden="true"></span>
+              <span class="hev-txt">
+                <span class="hev-lab">이어하기</span>
+                <strong class="hev-big" id="resumeName">—</strong>
+                <span class="hev-sub" id="resumeMeta">—</span>
+                <span class="hev-prog" aria-hidden="true"><i id="resumeProgFill"></i></span>
               </span>
-              <span class="resume-cta" aria-hidden="true">→</span>
+              <span class="hev-cir" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h13" /><path d="M12.5 6l6 6-6 6" />
+                </svg>
+              </span>
             </button>
-            <button type="button" class="btn big home-new" id="newStartBtn">새로 시작하기</button>
+            <button type="button" class="hev home-new" id="newStartBtn">
+              <span class="hev-bar" aria-hidden="true"></span>
+              <span class="hev-txt">
+                <span class="hev-lab">처음부터</span>
+                <span class="hev-big">새로 시작하기</span>
+              </span>
+              <span class="hev-cir" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+              </span>
+            </button>
           </div>
 
           <nav class="home-menu" aria-label="인생 한 턴 더 보기">
-            <button type="button" class="home-tile" id="titleBtnStart">
-              <span class="ht-emoji" aria-hidden="true">📔</span>
+            <button type="button" class="home-tile c1" id="titleBtnStart">
+              <span class="ht-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 5.5q4 -2 8 0 4 -2 8 0v13q-4 -2 -8 0 -4 -2 -8 0z" /><path d="M12 5.5v13" />
+                </svg>
+              </span>
               <span class="ht-label">인생 도감</span>
+              <span class="ht-sub">모아 보기</span>
             </button>
-            <button type="button" class="home-tile" id="hallBtnStart">
-              <span class="ht-emoji" aria-hidden="true">🏆</span>
+            <button type="button" class="home-tile c2" id="hallBtnStart">
+              <span class="ht-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 5H4v2a3 3 0 0 0 3 3" /><path d="M17 5h3v2a3 3 0 0 1-3 3" />
+                  <path d="M12 14v3" /><path d="M8.5 20h7" /><path d="M10 17h4l.6 3H9.4z" />
+                </svg>
+              </span>
               <span class="ht-label" id="hallLabelStart">명예의 전당</span>
+              <span class="ht-sub">기록 보기</span>
             </button>
-            <button type="button" class="home-tile" id="fbBtnStart">
-              <span class="ht-emoji" aria-hidden="true">💬</span>
+            <button type="button" class="home-tile c3" id="fbBtnStart">
+              <span class="ht-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 12.5c0 3.9-3.6 7-8 7-1 0-2-.2-2.9-.5L4 20.5l1.4-3.7A6.7 6.7 0 0 1 4 12.5c0-3.9 3.6-7 8-7s8 3.1 8 7z" />
+                  <circle cx="9" cy="12.4" r="0.9" fill="currentColor" stroke="none" /><circle cx="12" cy="12.4" r="0.9" fill="currentColor" stroke="none" /><circle cx="15" cy="12.4" r="0.9" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
               <span class="ht-label">제안·제보</span>
+              <span class="ht-sub">의견 보내기</span>
             </button>
           </nav>
-
-          <!-- ☁️ 선택 기능 — 로그인 없이도 그대로 논다 -->
-          <div class="sync-row" id="syncRow" role="status" aria-live="polite"></div>
         </div>
 
         <div class="home-tail">
+          <!-- ☁️ 선택 기능 — 로그인 없이도 그대로 논다 -->
+          <div class="sync-row" id="syncRow" role="status" aria-live="polite"></div>
           <p class="legal-links">
             <a href="privacy.html">개인정보처리방침</a><span aria-hidden="true">·</span><a href="terms.html">이용약관</a>
           </p>

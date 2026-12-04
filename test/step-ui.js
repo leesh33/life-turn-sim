@@ -29,6 +29,7 @@ const startHtml = (() => {
   const e = HTML.indexOf('<section id="screen-play"');
   return s >= 0 && e > s ? HTML.slice(s, e) : '';
 })();
+const startText = startHtml.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
 
 /* ═════════ ① 네 화면 ═════════ */
 check('시작 화면 섹션이 있다', !!startHtml);
@@ -55,11 +56,17 @@ const NEED = [
 const missing = NEED.filter((id) => !new RegExp('id="' + id + '"').test(startHtml));
 check('시작 화면 필수 id 24개가 모두 있다', missing.length === 0, missing.join(',') || 'ok');
 
-check('홈 — 한 줄 소개', /한 달에 한 번, 선택 하나\. 그게 80년이 됩니다\./.test(startHtml));
-check('홈 — 도감·전당·제보 타일 3개', (startHtml.match(/class="home-tile"/g) || []).length === 3);
+check('홈 — 한 줄 소개', /한 달에 한 번, 선택 하나\. 그게 80년이 됩니다\./.test(startText));
+check('홈 — 도감·전당·제보 타일 3개', (startHtml.match(/class="home-tile\b/g) || []).length === 3);
 check('홈 — 개인정보처리방침·이용약관', /privacy\.html/.test(startHtml) && /terms\.html/.test(startHtml));
 check('홈 — 이어하기는 저장본이 있을 때만(hidden)', /id="resumeCard" hidden/.test(startHtml));
-check('홈 — 새로 시작하기 버튼', /id="newStartBtn"[^>]*>새로 시작하기</.test(startHtml));
+check('홈 — 새로 시작하기 버튼', /id="newStartBtn"[\s\S]{0,400}?새로 시작하기/.test(startHtml));
+/* 2026-12-04 시안 3 — 계절 파노라마 홈 */
+check('홈 — 4계절 파노라마 배너', ['p-spring', 'p-summer', 'p-autumn', 'p-winter'].every((c) => startHtml.includes('season-panel ' + c)));
+check('홈 — 계절 이름·나이 4쌍', ['봄', '여름', '가을', '겨울'].every((s) => new RegExp('<b>' + s + '</b>').test(startHtml)) &&
+  ['5세', '20세', '45세', '75세'].every((s) => startHtml.includes('<span>' + s + '</span>')));
+check('홈 — 상단 뱃지 인생 한 턴 · 80년', /80년 · 한 달에 한 칸/.test(startHtml) && /class="season-chip"/.test(startHtml));
+check('홈 — 카드형 버튼·이어하기 진행률', /class="hev primary home-resume"/.test(startHtml) && /id="resumeProgFill"/.test(startHtml));
 
 check('1단계 — 목표·자유/랜덤 자리', /id="goalRow"/.test(startHtml) && /id="goalExtraRow"/.test(startHtml));
 check('1단계 — 다음 →', /id="step1Next"[^>]*>다음 →</.test(startHtml));
@@ -106,7 +113,11 @@ check('본문은 남는 높이를 쓰고 넘칠 때만 스크롤', /\.step-body 
 check('발 버튼은 본문 밖에 고정', /\.step-foot \{[^}]*flex: 0 0 auto;/.test(CSS));
 check('목표 카드·시나리오 카드·확인 카드 스타일', /\.goal-card \{/.test(CSS) && /\.scenario-card \{/.test(CSS) && /\.who-summary \{/.test(CSS));
 check('짧은 화면 압축(720·640)', /@media \(max-height: 720px\)/.test(CSS) && /@media \(max-height: 640px\)/.test(CSS));
-check('홈 장식 원은 화면 안에', /\.start-pane\[data-pane="home"\]::before/.test(CSS) && /\.start-pane\[data-pane="home"\] \.brand::before \{ display: none; \}/.test(CSS));
+check('홈 배너는 남는 높이를 먹고 카드·타일은 고정', /\.season-banner \{[^}]*flex: 1 1 auto;/.test(CSS) && /\.home-main \.hev \{ height: 106px; \}/.test(CSS));
+check('홈 — 계절 꽃잎·단풍·눈·빛 애니메이션', /\.fx\.petal/.test(CSS) && /\.fx\.leaf/.test(CSS) && /\.fx\.snow/.test(CSS) &&
+  /\@keyframes season-fall/.test(CSS) && /\@keyframes season-glow/.test(CSS));
+check('홈 — prefers-reduced-motion 이면 정지', /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.season-banner \.fx \{ display: none; \}/.test(CSS) &&
+  /\.season-walker \.sw-bob,\s*\.fx-sun,\s*\.fx-warm \{ animation: none !important; \}/.test(CSS));
 check('이름·성별 칸 16px (아이폰 확대 방지)', /\.field input \{[^}]*font-size: 16px;/.test(CSS));
 
 /* ═════════ 결과 ═════════ */

@@ -99,6 +99,14 @@
       card.hidden = false;
       $('resumeName').textContent = saved.name + ' · ' + Math.min(saved.age, Life.END_AGE) + '세';
       $('resumeMeta').textContent = resumeLine(saved);
+      // 목표 진행률 막대 — 한 줄 소개와 같은 값을 시각적으로 한 번 더
+      var pct = 0;
+      try {
+        var gp = Life.goalProgress(saved);
+        if (gp) pct = Math.round(gp.pct);
+      } catch (e) { /* 목표가 없어도 카드는 뜬다 */ }
+      var fill = $('resumeProgFill');
+      if (fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
     } else {
       card.hidden = true;
     }

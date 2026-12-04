@@ -4285,128 +4285,388 @@ body {
 }
 .start-pane.active { display: flex; }
 
-/* ── ① 홈 ── */
+/* ── ① 홈 · 시안 3 「계절·하루의 빛 파노라마」 (2026-12-04)
+   위쪽은 네 계절이 이어지는 풀블리드 배너, 아래는 큼직한 카드형 버튼과 어두운 3분할 타일.
+   배너는 flex 로 '남는 높이'를 그대로 먹어 844·664·안전영역(47/34)에서 저절로 줄고 늘어난다.
+   아래 카드·타일은 높이를 고정해 두어, 어느 화면에서도 스크롤 없이 한 화면에 들어온다. */
 .start-pane[data-pane="home"] .start-scroll {
   display: flex;
   flex-direction: column;
-  padding: calc(14px + var(--safe-t)) 22px calc(10px + var(--safe-b));
+  padding: 0 0 calc(6px + var(--safe-b));
 }
-/* 홈은 타이틀 화면 — 로고·제목·소개·주 버튼을 한 덩이로 세로 가운데에 두고,
-   도감/전당/제보·로그인·약관은 화면 아래에 붙인다. */
-.home-hero { margin: auto 0; }
-.start-pane[data-pane="home"] .brand { padding: 2px 4px 0; }
-/* 따뜻한 빛은 화면 오른쪽 위 모서리에 — 제목 뒤로 은은하게만 비친다 */
-.start-pane[data-pane="home"]::before {
+
+/* ── 상단 풀블리드 4계절 파노라마 ── */
+.season-banner {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: calc(var(--safe-t) + 168px);
+  max-height: calc(var(--safe-t) + 318px);
+  overflow: hidden;
+  background: #E1EEC7;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.season-panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; }
+.season-scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* 계절 경계 — 살짝 번지듯 겹친다 */
+.season-blend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  margin-left: -8px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 253, 248, 0) 0%, rgba(255, 253, 248, 0.22) 50%, rgba(255, 253, 248, 0) 100%);
+}
+.season-blend.b1 { left: 25%; }
+.season-blend.b2 { left: 50%; }
+.season-blend.b3 { left: 75%; }
+
+/* 계절마다 차례로 밝아지는 빛 */
+.season-panel::after {
   content: "";
   position: absolute;
-  top: -150px;
-  right: -110px;
-  width: 330px;
-  height: 330px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 42%, rgba(255, 186, 140, 0.5), rgba(255, 186, 140, 0) 68%);
+  inset: 0;
+  z-index: 5;
   pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.06) 54%, rgba(255, 255, 255, 0) 78%);
+  opacity: 0.06;
+  animation: season-glow 14s ease-in-out infinite;
 }
-.start-pane[data-pane="home"] .brand::before { display: none; }
-.start-pane[data-pane="home"] .brand-sub {
-  margin-top: 10px;
-  font-size: 14px;
-  line-height: 1.55;
+.season-panel.p-spring::after { animation-delay: 0s; }
+.season-panel.p-summer::after { animation-delay: 3.5s; }
+.season-panel.p-autumn::after { animation-delay: 7s; }
+.season-panel.p-winter::after { animation-delay: 10.5s; }
+@keyframes season-glow {
+  0% { opacity: 0.05; }
+  12% { opacity: 0.42; }
+  30% { opacity: 0.06; }
+  100% { opacity: 0.05; }
 }
-/* 저장된 인생이 있어도 홈의 한 줄 소개는 그대로 둔다 (예전 has-resume 압축 규칙을 덮는다) */
-#screen-start.has-resume .start-pane[data-pane="home"] .brand-sub { display: block; }
 
-.home-main {
+/* 하루의 빛 — 네 계절 위를 천천히 지나간다 */
+.season-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 38%;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: season-sheen 15s ease-in-out infinite;
+}
+@keyframes season-sheen {
+  0% { transform: translateX(0); opacity: 0; }
+  8% { opacity: 1; }
+  55% { transform: translateX(310%); opacity: 1; }
+  62%, 100% { transform: translateX(310%); opacity: 0; }
+}
+
+/* 계절 꽃잎·단풍·눈 — HTML 조각으로 띄워 SVG 와 별개로 움직인다 */
+.season-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.fx {
+  position: absolute;
+  top: -10px;
+  left: var(--x, 50%);
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  opacity: 0;
+  animation: season-fall var(--d, 10s) linear var(--dl, 0s) infinite;
+}
+.fx.petal { background: #F7C9C4; border-radius: 62% 24% 62% 24%; }
+.fx.leaf { background: #C9834A; border-radius: 62% 14% 62% 14%; }
+.fx.snow { background: #FFFFFF; border-radius: 50%; box-shadow: 0 0 4px rgba(255, 255, 255, 0.95); }
+@keyframes season-fall {
+  0% { transform: translate3d(0, -14px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: var(--o, 0.85); }
+  100% { transform: translate3d(var(--drift, 12px), 300px, 0) rotate(300deg); opacity: 0; }
+}
+
+/* 여름 햇살 · 겨울 창가의 온기 */
+.fx-sun, .fx-warm {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  animation: season-breathe 7s ease-in-out infinite;
+}
+.fx-sun {
+  top: 15%;
+  left: 40%;
+  width: 46%;
+  background: radial-gradient(circle, #FFFCE8 0%, #FFF3C6 40%, rgba(255, 243, 198, 0) 70%);
+  box-shadow: 0 0 26px 8px rgba(255, 240, 190, 0.5);
+}
+.fx-warm {
+  left: 20%;
+  bottom: 26%;
+  width: 48%;
+  background: radial-gradient(circle, rgba(255, 198, 142, 0.6) 0%, rgba(255, 198, 142, 0) 68%);
+  animation-duration: 9s;
+}
+@keyframes season-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* 4세대 실루엣 — 걷기·호흡처럼 아주 조금씩 */
+.season-walker {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.season-walker .sw-bob {
+  height: 100%;
+  animation: season-step 4.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.season-walker svg { display: block; height: 100%; width: auto; }
+.season-walker.w1 { height: 17%; bottom: 19%; }
+.season-walker.w2 { height: 27%; bottom: 18%; }
+.season-walker.w3 { height: 31%; bottom: 17.5%; }
+.season-walker.w4 { height: 26%; bottom: 18%; }
+.season-walker.w2 .sw-bob { animation-duration: 3.6s; animation-delay: 0.4s; }
+.season-walker.w3 .sw-bob { animation-duration: 5.2s; animation-delay: 0.9s; }
+.season-walker.w4 .sw-bob { animation-duration: 4.8s; animation-delay: 1.4s; }
+@keyframes season-step {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-1.8px) rotate(-1.4deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-1.8px) rotate(1.4deg); }
+}
+
+/* 계절 이름 · 나이 */
+.season-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4.6%;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px 0 0;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+}
+.season-tag b { font-size: 10.5px; font-weight: 800; letter-spacing: 1.9px; color: rgba(48, 36, 26, 0.72); }
+.season-tag span { font-size: 9.5px; font-weight: 700; color: rgba(48, 36, 26, 0.5); }
+
+/* 좌상단·우상단 뱃지 — 안전영역 아래에 놓는다 */
+.season-topbar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: calc(var(--safe-t) + 12px);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.season-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 11px 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 3px 10px rgba(60, 44, 32, 0.12);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.season-chip .chip-dice { display: block; width: 17px; height: 17px; }
+.season-chip.right {
+  margin-left: auto;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  letter-spacing: -0.3px;
 }
 
-.resume-card {
+/* ── 배너 아래 — 제목·카드·타일 ──
+   본문은 제 높이만 쓰고, 남는 높이는 위 배너가 먼저 가져간다.
+   배너가 최대 높이에 닿으면 남는 자리는 아래 꼬리(로그인·약관)가 맡아 바닥에 붙는다. */
+.home-body { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; padding: 0 20px; }
+.home-title {
+  margin: 14px 0 0;
+  font-size: 23px;
+  line-height: 1.28;
+  font-weight: 800;
+  letter-spacing: -1.1px;
+  color: #2B2119;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.home-title em { font-style: normal; color: #C0501F; }
+/* 주제 구절은 새 줄에서 — 봄·여름·가을·겨울처럼 두 줄로 끊어 읽힌다 */
+.home-title .ht-line { display: block; }
+.home-lede {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  color: #6A5949;
+}
+
+.home-main { display: flex; flex-direction: column; gap: 11px; margin-top: 13px; }
+.hev {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  padding: 0 18px 0 20px;
   text-align: left;
   font-family: inherit;
-  color: #fff8f4;
-  background: linear-gradient(160deg, #ec7a4e 0%, var(--accent) 52%, #c8502a 100%);
   border: 0;
   border-radius: 20px;
-  padding: 14px 16px 13px;
-  box-shadow: 0 12px 26px rgba(224, 101, 60, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  overflow: hidden;
   cursor: pointer;
+  transition: transform 0.12s ease;
 }
-.resume-card:active { transform: scale(0.985); }
-.resume-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.resume-label { font-size: 11px; font-weight: 800; color: rgba(255, 248, 244, 0.86); letter-spacing: 0.2px; }
-.resume-left strong { font-size: 19px; letter-spacing: -0.5px; }
-.resume-meta {
-  font-size: 12px;
-  color: rgba(255, 248, 244, 0.92);
-  letter-spacing: -0.2px;
+.hev:active { transform: scale(0.985); }
+.home-main .hev { height: 106px; }
+.hev .hev-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: rgba(255, 255, 255, 0.24); }
+.hev .hev-txt { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.hev .hev-lab { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: rgba(255, 248, 244, 0.74); }
+.hev .hev-big {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.resume-cta {
+.hev .hev-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  color: rgba(255, 248, 244, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hev .hev-cir {
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 15px;
-  font-weight: 800;
+  background: rgba(255, 255, 255, 0.16);
+}
+.hev .hev-cir svg { width: 21px; height: 21px; }
+.hev.primary {
+  color: #fff8f4;
+  background: linear-gradient(150deg, #EE7C4C 0%, #E0653C 46%, #B8431D 100%);
+  box-shadow: 0 14px 26px rgba(60, 44, 32, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+/* 목표 진행률 — 이어하기 카드 아래 얇은 막대 */
+.hev .hev-prog {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+  overflow: hidden;
+}
+.hev .hev-prog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  transition: width 0.4s ease;
 }
 
+/* 새로 시작하기 — 저장본이 있으면 어두운 카드, 없으면 오렌지 주 버튼 */
 .home-new {
-  width: 100%;
-  color: var(--ink);
-  background: #fff;
-  border: 1.5px solid rgba(27, 26, 24, 0.13);
-  box-shadow: var(--shadow);
+  color: #F4F0E9;
+  background: linear-gradient(160deg, #35312C 0%, #201E1B 100%);
+  box-shadow: 0 12px 24px rgba(48, 40, 30, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
+.home-main .home-new { height: 94px; }
+.home-new .hev-bar { background: rgba(224, 101, 60, 0.92); }
+.home-new .hev-cir { background: rgba(255, 255, 255, 0.1); }
 .home-new.primary {
   color: #fff8f4;
-  border-color: transparent;
-  background: linear-gradient(160deg, #ec7a4e 0%, var(--accent) 52%, #c8502a 100%);
-  box-shadow: 0 10px 24px rgba(224, 101, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background: linear-gradient(150deg, #EE7C4C 0%, #E0653C 46%, #B8431D 100%);
+  box-shadow: 0 14px 26px rgba(60, 44, 32, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
+.home-new.primary .hev-bar { background: rgba(255, 255, 255, 0.24); }
+.home-new.primary .hev-cir { background: rgba(255, 255, 255, 0.16); }
 
+/* 인생 도감 · 명예의 전당 · 제안·제보 — 어두운 3분할 타일 */
 .home-menu {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 16px;
+  gap: 9px;
+  margin-top: 13px;
 }
 .home-tile {
+  height: 118px;
+  border-radius: 18px;
+  background: #25231F;
+  color: #F2EDE6;
+  box-shadow: 0 10px 22px rgba(48, 40, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 12px 12px 13px;
+  text-align: left;
   font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  color: var(--ink-2);
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 6px 9px;
+  border: 0;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(48, 40, 30, 0.04);
+  transition: transform 0.12s ease;
 }
 .home-tile:active { transform: scale(0.97); }
-.home-tile .ht-emoji { font-size: 17px; line-height: 1; }
-.home-tile .ht-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tile .ht-ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; margin-bottom: auto; }
+.home-tile .ht-ic svg { width: 18px; height: 18px; }
+.home-tile .ht-label {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-tile .ht-sub { font-size: 9.5px; font-weight: 600; color: rgba(242, 237, 230, 0.5); letter-spacing: -0.2px; }
+.home-tile.c1 .ht-ic { background: rgba(224, 101, 60, 0.2); color: #F0A184; }
+.home-tile.c2 .ht-ic { background: rgba(201, 162, 39, 0.2); color: #E4C36A; }
+.home-tile.c3 .ht-ic { background: rgba(120, 170, 140, 0.2); color: #8FC7A9; }
 
-.home-tail { margin-top: 10px; }
-.start-pane[data-pane="home"] .sync-row { margin-top: 12px; }
-.start-pane[data-pane="home"] .legal-links { margin-top: 9px; }
+.home-tail { flex: 0 0 auto; margin-top: auto; padding: 10px 20px 0; }
+.start-pane[data-pane="home"] .sync-row { margin-top: 0; }
+.start-pane[data-pane="home"] .legal-links { margin-top: 7px; }
+
+/* 저장본이 없을 때는 '새로 시작하기' 혼자라 카드가 짧다 — 남는 높이는 파노라마가 먹는다 */
+#screen-start:not(.has-resume) .season-banner { max-height: calc(var(--safe-t) + 440px); }
+
+/* 움직임을 줄여 달라고 한 사람에게는 멈춘 그림 한 장 */
+@media (prefers-reduced-motion: reduce) {
+  .season-banner .fx { display: none; }
+  .season-panel::after,
+  .season-sheen,
+  .season-walker .sw-bob,
+  .fx-sun,
+  .fx-warm { animation: none !important; }
+  .season-sheen { display: none; }
+  .season-panel::after { opacity: 0.12; }
+  .hev .hev-prog i { transition: none; }
+}
 
 /* ── ②~④ 스텝 공통 머리·본문·발 ── */
 .step-head {
@@ -4634,17 +4894,17 @@ body {
 /* ── 짧은 화면 — 664 이하에서도 네 화면 모두 스크롤 없이 ──
    (아이폰 사파리 주소창·하단바를 뺀 실뷰포트, 안드로이드 WebView 안전영역) */
 @media (max-height: 720px) {
-  .start-pane[data-pane="home"] .start-scroll { padding: calc(10px + var(--safe-t)) 20px calc(8px + var(--safe-b)); }
-  .start-pane[data-pane="home"] .brand-mark { width: 40px; height: 40px; font-size: 20px; border-radius: 12px; margin-bottom: 8px; }
-  .start-pane[data-pane="home"] .brand h1 { font-size: 28px; }
-  .start-pane[data-pane="home"] .brand-sub { margin-top: 7px; font-size: 13px; line-height: 1.45; }
-  .home-main { padding: 12px 0 0; gap: 8px; }
-  .resume-card { padding: 12px 14px 11px; border-radius: 18px; }
-  .resume-left strong { font-size: 17.5px; }
-  .home-tile { padding: 8px 6px 7px; border-radius: 12px; }
-  .home-menu { margin-top: 12px; }
-  .start-pane[data-pane="home"] .sync-row { margin-top: 9px; }
-  .home-tail { margin-top: 8px; }
+  .start-pane[data-pane="home"] .start-scroll { padding-bottom: calc(4px + var(--safe-b)); }
+  .home-title { margin-top: 11px; font-size: 21px; letter-spacing: -1px; }
+  .home-lede { margin-top: 4px; font-size: 11px; }
+  .home-main { margin-top: 10px; gap: 9px; }
+  .home-main .hev { height: 92px; border-radius: 18px; }
+  .home-main .home-new { height: 82px; }
+  .hev .hev-big { font-size: 22px; }
+  .hev .hev-cir { width: 40px; height: 40px; }
+  .home-menu { margin-top: 10px; gap: 8px; }
+  .home-tile { height: 102px; border-radius: 16px; padding: 10px 11px 11px; }
+  .home-tail { padding-top: 8px; }
 
   .step-head { padding: calc(7px + var(--safe-t)) 18px 0; }
   .step-track { margin: 8px 18px 0; }
@@ -4678,8 +4938,22 @@ body {
 }
 
 @media (max-height: 640px) {
-  .start-pane[data-pane="home"] .brand-sub { display: none; }
-  .home-tile { font-size: 11px; }
+  .home-title { margin-top: 9px; font-size: 19px; }
+  .home-lede { display: none; }
+  .home-main { margin-top: 8px; gap: 8px; }
+  .home-main .hev { height: 82px; }
+  .home-main .home-new { height: 74px; }
+  .hev .hev-big { font-size: 20px; }
+  .hev .hev-lab { font-size: 10px; }
+  .hev .hev-sub { font-size: 10.5px; }
+  .hev .hev-cir { width: 36px; height: 36px; }
+  .hev .hev-cir svg { width: 18px; height: 18px; }
+  .home-menu { margin-top: 9px; gap: 7px; }
+  .home-tile { height: 92px; }
+  .home-tile .ht-label { font-size: 12px; }
+  .home-tile .ht-ic { width: 27px; height: 27px; border-radius: 9px; }
+  .season-chip { height: 28px; font-size: 11.5px; }
+  .season-chip.right { font-size: 10.5px; }
   .step-title { font-size: 19px; }
   .step-lead { font-size: 11.5px; }
   .goal-card { padding: 7px 10px; }
