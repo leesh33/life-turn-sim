@@ -1217,7 +1217,7 @@
       var leftText = Life.goalAmountText(p.key, p.left);
       var leftRounded = p.key === 'asset' ? Math.round(p.left) : Math.round(p.left * 10) / 10;
       $('cpNote').textContent = goalNowText(p) + (p.done ? ' · 이미 넘었습니다'
-        : (leftRounded <= 0 ? ' · 거의 다 왔어요' : ' · ' + leftText + ' 남음'));
+        : (leftRounded < 1 ? ' · 거의 다 왔어요' : ' · ' + leftText + ' 남음'));
       $('cpPace').textContent = Life.goalPaceText(pace);
       $('cpPace').className = 'cp-pace ' + pace.level;
     }
