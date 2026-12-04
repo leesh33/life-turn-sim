@@ -247,15 +247,21 @@
     var start = s.startAge || 1;
     if (g.curve) {
       var pts = g.curve;
-      if (s.age <= pts[0][0]) return pts[0][1] * 100;
-      for (var i = 0; i < pts.length - 1; i++) {
-        var a = pts[i], b = pts[i + 1];
-        if (s.age >= a[0] && s.age <= b[0]) {
-          var t = (s.age - a[0]) / Math.max(1, b[0] - a[0]);
-          return (a[1] + (b[1] - a[1]) * t) * 100;
+      function at(age) {
+        if (age <= pts[0][0]) return pts[0][1];
+        for (var i = 0; i < pts.length - 1; i++) {
+          var a = pts[i], b = pts[i + 1];
+          if (age >= a[0] && age <= b[0]) {
+            var t = (age - a[0]) / Math.max(1, b[0] - a[0]);
+            return a[1] + (b[1] - a[1]) * t;
+          }
         }
+        return 1;
       }
-      return 100;
+      // 곡선을 이번 생의 출발 나이에서 0%가 되도록 다시 놓는다
+      var begin = at(start);
+      var frac = begin >= 1 ? 1 : (at(s.age) - begin) / (1 - begin);
+      return clamp(frac * 100, 0, 100);
     }
     var span = Math.max(1, END_AGE - start);
     return clamp(((s.age - start) / span) * 100, 0, 100);

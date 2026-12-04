@@ -83,11 +83,15 @@ check('자유는 진행률이 없음', Life.goalProgress(Life.newGame({ name: 'f
 /* ═════════ ④ 페이스 (있어야 할 진행률) ═════════ */
 const assetS = Life.newGame({ name: 'p', gender: '남', startAge: 20, goal: 'asset' });
 assetS.age = 40;
-check('재산 곡선 — 40세는 35%', Math.abs(Life.goalExpectedPct(assetS) - 35) < 0.11, Life.goalExpectedPct(assetS));
+check('재산 곡선 — 1세 시작 40세는 약 33.7%', Math.abs(Life.goalExpectedPct(assetS) - 33.67) < 0.2, Life.goalExpectedPct(assetS));
 assetS.age = 20;
-check('재산 곡선 — 20세는 2%', Math.abs(Life.goalExpectedPct(assetS) - 2) < 0.11, Life.goalExpectedPct(assetS));
+check('재산 곡선 — 1세 시작 20세는 0%(20세까지는 아직 돈을 모을 나이가 아니다)', Life.goalExpectedPct(assetS) === 0, Life.goalExpectedPct(assetS));
 assetS.age = 80;
 check('재산 곡선 — 80세는 100%', Life.goalExpectedPct(assetS) === 100);
+const asset35 = Life.newGame({ name: 'p', gender: '남', startAge: 35, goal: 'asset' });
+check('재산 곡선 — 35세 시작은 0%에서 출발(빨간 불 아님)', Life.goalExpectedPct(asset35) === 0, Life.goalExpectedPct(asset35));
+asset35.age = 40;
+check('재산 곡선 — 35세 시작 40세는 다시 놓은 곡선 약 15%', Math.abs(Life.goalExpectedPct(asset35) - 15.03) < 0.2, Life.goalExpectedPct(asset35));
 const hpS = Life.newGame({ name: 'p', gender: '남', startAge: 1, goal: 'health' });
 hpS.age = 20;
 check('능력치 목표는 나이 비례 — 1→80세 20세는 약 24%', Math.abs(Life.goalExpectedPct(hpS) - (19 / 79) * 100) < 0.11, Life.goalExpectedPct(hpS));
