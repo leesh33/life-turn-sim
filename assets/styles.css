@@ -4360,14 +4360,6 @@ body {
 .home-title em { font-style: normal; color: #C0501F; }
 /* 주제 구절은 새 줄에서 — 봄·여름·가을·겨울처럼 두 줄로 끊어 읽힌다 */
 .home-title .ht-line { display: block; }
-.home-lede {
-  margin: 5px 0 0;
-  font-size: 11.5px;
-  line-height: 1.4;
-  font-weight: 500;
-  letter-spacing: -0.2px;
-  color: #6A5949;
-}
 
 .home-main { display: flex; flex-direction: column; gap: 11px; margin-top: 13px; }
 .hev {
@@ -4748,7 +4740,6 @@ body {
 @media (max-height: 720px) {
   .start-pane[data-pane="home"] .start-scroll { padding-bottom: calc(4px + var(--safe-b)); }
   .home-title { margin-top: 11px; font-size: 21px; letter-spacing: -1px; }
-  .home-lede { margin-top: 4px; font-size: 11px; }
   .home-main { margin-top: 10px; gap: 9px; }
   .home-main .hev { height: 92px; border-radius: 18px; }
   .home-main .home-new { height: 82px; }
@@ -4791,7 +4782,6 @@ body {
 
 @media (max-height: 640px) {
   .home-title { margin-top: 9px; font-size: 19px; }
-  .home-lede { display: none; }
   .home-main { margin-top: 8px; gap: 8px; }
   .home-main .hev { height: 82px; }
   .home-main .home-new { height: 74px; }

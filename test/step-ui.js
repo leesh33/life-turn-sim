@@ -56,7 +56,8 @@ const NEED = [
 const missing = NEED.filter((id) => !new RegExp('id="' + id + '"').test(startHtml));
 check('시작 화면 필수 id 24개가 모두 있다', missing.length === 0, missing.join(',') || 'ok');
 
-check('홈 — 한 줄 소개', /한 달에 한 번, 선택 하나\. 그게 80년이 됩니다\./.test(startText));
+check('홈 — 메인 문구 두 줄', /한 달에 한 번,/.test(startText) && /class="ht-line">내 선택이 새로운 인생이 된다\./.test(startHtml));
+check('홈 — 옛 메인 문구·소개 문구 없음', !/그게 80년이 됩니다/.test(startText) && !/봄에 태어나 겨울에 앉기까지/.test(startText) && !/home-lede/.test(startHtml));
 check('홈 — 도감·전당·제보 타일 3개', (startHtml.match(/class="home-tile\b/g) || []).length === 3);
 check('홈 — 개인정보처리방침·이용약관', /privacy\.html/.test(startHtml) && /terms\.html/.test(startHtml));
 check('홈 — 이어하기는 저장본이 있을 때만(hidden)', /id="resumeCard" hidden/.test(startHtml));
